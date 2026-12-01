@@ -89,7 +89,7 @@ public class AdventofcodeApplication {
 			return;
 		}
 
-		log.info("Do you want to upload the solution {} automatically? (Y/N)", lastSolution);
+		log.info("Do you want to upload the solution {} automatically? (y/N)", lastSolution);
 		String uploadSolution = TimedInput.getChoiceWithTimeout(7);
 
 		if(uploadSolution == null || uploadSolution.isEmpty() || uploadSolution.toLowerCase().charAt(0) != 'y') {

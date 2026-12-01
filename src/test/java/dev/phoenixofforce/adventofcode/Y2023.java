@@ -15,7 +15,7 @@ public class Y2023 {
     }
 
     @Test
-    void run2024() {
+    void run2023() {
         app.solveYear(2023);
     }
 

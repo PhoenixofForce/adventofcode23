@@ -5,8 +5,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.client.reactive.JdkClientHttpConnector;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
 
 @Slf4j
 @Service
@@ -26,7 +28,9 @@ public class InputFetcher {
         }
 
 
-        WebClient client = WebClient.create();
+        WebClient client = WebClient.builder()
+                .clientConnector(new JdkClientHttpConnector())
+                .build();
         WebClient.ResponseSpec responseSpec = client.post()
                 .uri("https://adventofcode.com/" + year + "/day/" + day + "/input")
                 .header("User-Agent", "Private Tool from phoenixofforce@gmail.com")
@@ -57,7 +61,9 @@ public class InputFetcher {
             log.info("Found session token");
         }
 
-        WebClient client = WebClient.create();
+        WebClient client = WebClient.builder()
+                .clientConnector(new JdkClientHttpConnector())
+                .build();
         WebClient.ResponseSpec responseSpec = client.post()
             .uri("https://adventofcode.com/" + year + "/day/" + day + "/answer")
             .header("User-Agent", "Private Tool from phoenixofforce@gmail.com")
@@ -69,10 +75,13 @@ public class InputFetcher {
         try {
             ResponseEntity<String> response = responseSpec
                 .toEntity(String.class)
-                .onErrorResume(e -> null)
                 .block();
 
-            if(response != null && response.getStatusCode().is2xxSuccessful()) {
+            if(response == null) {
+                return "";
+            }
+
+            if (response.getStatusCode().is2xxSuccessful()) {
                 String responseText = response.getBody();
                 int start = responseText.indexOf("<p>");
                 int end = responseText.indexOf("</p>", start);
@@ -80,11 +89,18 @@ public class InputFetcher {
                 String htmlTagRegex = "<[^>]*>";
                 return responseText.substring(start, end).substring(3)
                     .replaceAll(htmlTagRegex, "");
+            } else {
+                log.error("Failed to upload answer:");
+                log.error("[{}] {}", response.getStatusCode(), response.getBody());
             }
+
+        } catch(WebClientResponseException e) {
+            log.error("Failed to upload answer:");
+            log.error("[{}] {}", e.getStatusCode(), e.getResponseBodyAsString());
         } catch(Exception e) {
-            log.warn(e.getMessage());
+            log.error("Failed to upload answer:");
+            log.error(e.getMessage());
         }
-        log.error("Failed to upload answer");
 
         return "";
     }
