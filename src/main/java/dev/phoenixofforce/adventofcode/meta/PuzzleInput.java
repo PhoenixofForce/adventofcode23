@@ -1,6 +1,7 @@
 package dev.phoenixofforce.adventofcode.meta;
 
 import dev.phoenixofforce.adventofcode.solver.Position;
+
 import lombok.Getter;
 
 import java.io.BufferedReader;
@@ -15,8 +16,11 @@ import java.util.function.Function;
 public class PuzzleInput {
 
     private String file = "";
+
     private final List<String> lines = new ArrayList<>();
+
     private final List<String> paragraphs = new ArrayList<>();
+
     private final List<List<String>> paragraphsAsList = new ArrayList<>();
 
     public PuzzleInput(int day, int year) {
@@ -26,14 +30,15 @@ public class PuzzleInput {
             String line = reader.readLine();
             List<String> linesInput = new ArrayList<>();
 
-            while(line != null) {
+            while (line != null) {
                 linesInput.add(line);
                 line = reader.readLine();
             }
 
             setup(linesInput);
             reader.close();
-        } catch (FileNotFoundException ignored) { } catch (IOException e) {
+        } catch (FileNotFoundException ignored) {
+        } catch (IOException e) {
             throw new RuntimeException(e);
         }
     }
@@ -52,8 +57,8 @@ public class PuzzleInput {
         String currentParagraph = "";
         List<String> currentParagraphList = new ArrayList<>();
 
-        for(String line: linesInput) {
-            if(line.isEmpty()) {
+        for (String line : linesInput) {
+            if (line.isEmpty()) {
                 paragraphs.add(currentParagraph.trim());
                 currentParagraph = "";
 
@@ -63,21 +68,21 @@ public class PuzzleInput {
 
             file += line;
             lines.add(line);
-            if(!line.isEmpty()) {
+            if (!line.isEmpty()) {
                 currentParagraph += line + " ";
                 currentParagraphList.add(line);
             }
         }
 
-        if(!currentParagraph.isEmpty()) paragraphs.add(currentParagraph);
-        if(!currentParagraphList.isEmpty()) paragraphsAsList.add(currentParagraphList);
+        if (!currentParagraph.isEmpty()) paragraphs.add(currentParagraph);
+        if (!currentParagraphList.isEmpty()) paragraphsAsList.add(currentParagraphList);
     }
 
     public PuzzleInput mapLines(Function<String, String> mapper) {
-        return new PuzzleInput(lines.stream()
-            .map(mapper)
-            .toList()
-        );
+        return new PuzzleInput(
+            lines.stream()
+                .map(mapper)
+                .toList());
     }
 
     public char getChar(long x, long y) {
@@ -104,7 +109,7 @@ public class PuzzleInput {
     }
 
     public char getCharOrElse(Position pos, char defaultChar) {
-        if(!inbounds(pos)) return defaultChar;
+        if (!inbounds(pos)) return defaultChar;
         return getChar(pos.getX(), pos.getY());
     }
 
@@ -116,8 +121,10 @@ public class PuzzleInput {
     public Position mapInbounds(Position in) {
         long x = in.getX();
         long y = in.getY();
-        while(x < 0) x += width();
-        while(y < 0) y += height();
+        while (x < 0)
+            x += width();
+        while (y < 0)
+            y += height();
         x %= width();
         y %= height();
         return new Position(x, y);
@@ -142,8 +149,8 @@ public class PuzzleInput {
 
     public char[][] toArray() {
         char[][] map = new char[(int) height()][(int) width()];
-        for(int x = 0; x < width(); x++) {
-            for(int y = 0; y < height(); y++) {
+        for (int x = 0; x < width(); x++) {
+            for (int y = 0; y < height(); y++) {
                 map[y][x] = getChar(x, y);
             }
         }

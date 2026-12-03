@@ -19,20 +19,28 @@ public class CodeGenerator {
     private String testCasePath;
 
     public void generateDay(int day, int year) {
-        String dayStr = (day < 10? "0": "") + day;
-        copy(day, year, "classpath:Template.java", basePath + getFolderForDay(day, year) + "/Day" + dayStr + "_" + year + ".java");
-        copy(day, year, "classpath:TemplateTest.java", testPath + getFolderForDay(day, year) + "/Day" + dayStr + "_" + year + "Test.java");
+        String dayStr = (day < 10 ? "0" : "") + day;
+        copy(
+            day,
+            year,
+            "classpath:Template.java",
+            basePath + getFolderForDay(day, year) + "/Day" + dayStr + "_" + year + ".java");
+        copy(
+            day,
+            year,
+            "classpath:TemplateTest.java",
+            testPath + getFolderForDay(day, year) + "/Day" + dayStr + "_" + year + "Test.java");
         copy(day, year, "classpath:testCaseTemplate", testCasePath + getFolderForDay(day, year) + "/part1_1");
         copy(day, year, "classpath:testCaseTemplate", testCasePath + getFolderForDay(day, year) + "/part2_1");
     }
 
     private void copy(int day, int year, String templateSource, String templateTarget) {
         try {
-            String dayStr = (day < 10? "0": "") + day;
+            String dayStr = (day < 10 ? "0" : "") + day;
 
             File template = ResourceUtils.getFile(templateSource);
             File writeTo = new File(templateTarget);
-            if(writeTo.exists()) return;
+            if (writeTo.exists()) return;
 
             writeTo.getParentFile().mkdirs();
 
@@ -41,13 +49,12 @@ public class CodeGenerator {
 
             String line = reader.readLine();
 
-            while(line != null) {
+            while (line != null) {
                 writer.write(
-                        line.replace("{{package}}", getPackageSuffixForDay(day, year))
-                                .replace("{{year}}", year + "")
-                                .replace("{{day_simple}}", day + "")
-                                .replace("{{day}}", dayStr + "_" + year) + "\r\n"
-                );
+                    line.replace("{{package}}", getPackageSuffixForDay(day, year))
+                        .replace("{{year}}", year + "")
+                        .replace("{{day_simple}}", day + "")
+                        .replace("{{day}}", dayStr + "_" + year) + "\r\n");
                 line = reader.readLine();
             }
 
@@ -64,7 +71,7 @@ public class CodeGenerator {
     }
 
     public static String getPackageSuffixForDay(int day, int year) {
-        String dayString = (day < 10? "0": "") + day;
+        String dayString = (day < 10 ? "0" : "") + day;
         return String.format("y%s.day%s", year, dayString);
     }
 }

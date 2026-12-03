@@ -1,21 +1,26 @@
 package dev.phoenixofforce.adventofcode.y2024.day15;
 
-import dev.phoenixofforce.adventofcode.solver.Direction;
-import dev.phoenixofforce.adventofcode.solver.Position;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import org.springframework.stereotype.Component;
 import dev.phoenixofforce.adventofcode.meta.Puzzle;
 import dev.phoenixofforce.adventofcode.meta.PuzzleInput;
+import dev.phoenixofforce.adventofcode.solver.Direction;
+import dev.phoenixofforce.adventofcode.solver.Position;
+
+import lombok.AllArgsConstructor;
+import lombok.Data;
+
+import org.springframework.stereotype.Component;
 
 import java.util.*;
 
 @Component
 public class Day15_2024 implements Puzzle {
 
-    @Data @AllArgsConstructor
+    @Data
+    @AllArgsConstructor
     private static class WideBox {
+
         private Position pos1;
+
         private Position pos2;
 
         private boolean anyMatches(Position pos) {
@@ -39,16 +44,16 @@ public class Day15_2024 implements Puzzle {
         List<WideBox> boxes = new ArrayList<>();
 
         int y = 0;
-        for(; y < input.height(); y++) {
-            if(input.getLines().get(y).isBlank()) {
+        for (; y < input.height(); y++) {
+            if (input.getLines().get(y).isBlank()) {
                 y++;
                 break;
             }
-            for(int x = 0; x < input.width(); x++) {
+            for (int x = 0; x < input.width(); x++) {
                 char c = input.getChar(x, y);
 
-                if(part2) {
-                    if(c == '@') robot = new Position(x * 2L, y);
+                if (part2) {
+                    if (c == '@') robot = new Position(x * 2L, y);
                     if (c == 'O') {
                         boxes.add(new WideBox(new Position(x * 2L, y), new Position(x * 2L + 1, y)));
                     }
@@ -57,7 +62,7 @@ public class Day15_2024 implements Puzzle {
                     continue;
                 }
 
-                if(c == '@') robot = new Position(x, y);
+                if (c == '@') robot = new Position(x, y);
                 if (c == 'O') boxes.add(new WideBox(new Position(x, y), new Position(x, y)));
                 isWall.put(new Position(x, y), c == '#');
             }
@@ -67,11 +72,11 @@ public class Day15_2024 implements Puzzle {
             .skip(y)
             .reduce("", (a, b) -> a + b);
 
-        for(char c: moves.toCharArray()) {
-            if(robot == null) return 0;
+        for (char c : moves.toCharArray()) {
+            if (robot == null) return 0;
 
             Direction direction = Direction.getDirection4(c);
-            if(!canMove(robot, direction, boxes, isWall)) continue;
+            if (!canMove(robot, direction, boxes, isWall)) continue;
             robot = move(robot, direction, boxes, isWall);
         }
 
@@ -80,13 +85,13 @@ public class Day15_2024 implements Puzzle {
             .sum();
     }
 
-
-    private boolean canMove(Position position, Direction direction, List<WideBox> boxes, Map<Position, Boolean> isWall) {
+    private boolean canMove(Position position, Direction direction, List<WideBox> boxes,
+        Map<Position, Boolean> isWall) {
         Position nextPosition = position.applyDirection(direction);
-        if(isWall.get(nextPosition)) return false;
+        if (isWall.get(nextPosition)) return false;
 
         Optional<WideBox> box = boxes.stream().filter(e -> e.anyMatches(nextPosition)).findFirst();
-        if(box.isPresent()) {
+        if (box.isPresent()) {
             boolean canFirstMove = direction == Direction.EAST ||
                 canMove(box.get().getPos1(), direction, boxes, isWall);
 
@@ -100,7 +105,7 @@ public class Day15_2024 implements Puzzle {
 
     private Position move(Position position, Direction direction, List<WideBox> boxes, Map<Position, Boolean> isWall) {
         Position nextPosition = position.applyDirection(direction);
-        if(isWall.get(nextPosition)) return null;
+        if (isWall.get(nextPosition)) return null;
 
         Optional<WideBox> box = boxes.stream().filter(e -> e.anyMatches(nextPosition)).findFirst();
         box.ifPresent(wideBox -> moveBox(wideBox, direction, boxes, isWall));
@@ -111,8 +116,8 @@ public class Day15_2024 implements Puzzle {
         Position nextPosition1 = box.getPos1().applyDirection(direction);
         Position nextPosition2 = box.getPos2().applyDirection(direction);
 
-        if(isWall.get(nextPosition1)) return;
-        if(isWall.get(nextPosition2)) return;
+        if (isWall.get(nextPosition1)) return;
+        if (isWall.get(nextPosition2)) return;
 
         Optional<WideBox> nextBox = boxes.stream().filter(e -> e.anyMatches(nextPosition1) && e != box).findFirst();
         nextBox.ifPresent(wideBox -> moveBox(wideBox, direction, boxes, isWall));

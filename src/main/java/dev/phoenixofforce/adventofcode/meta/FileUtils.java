@@ -13,7 +13,7 @@ public class FileUtils {
 
     public static void createInputFile(int day, int year) {
         File f = getFile(day, year).get();
-        if(!f.exists()) {
+        if (!f.exists()) {
             f.getParentFile().mkdirs();
             try {
                 f.createNewFile();
@@ -27,7 +27,8 @@ public class FileUtils {
         try {
             File f = ResourceUtils.getFile(getFileName(day, year));
             return f.exists();
-        } catch (FileNotFoundException ignored) {}
+        } catch (FileNotFoundException ignored) {
+        }
         return false;
     }
 
@@ -35,7 +36,8 @@ public class FileUtils {
         try {
             File f = ResourceUtils.getFile(getFileName(day, year));
             return Optional.of(f);
-        } catch (FileNotFoundException ignored) {}
+        } catch (FileNotFoundException ignored) {
+        }
         return Optional.empty();
     }
 

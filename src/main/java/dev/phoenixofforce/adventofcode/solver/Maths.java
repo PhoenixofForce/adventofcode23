@@ -7,7 +7,7 @@ public class Maths {
 
     public static long lcm(Collection<Long> numbers) {
         long out = 1;
-        for(long l: numbers) {
+        for (long l : numbers) {
             long gcd = gcd(out, l);
             out = (out * l) / gcd;
         }

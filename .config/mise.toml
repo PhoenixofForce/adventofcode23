@@ -1,0 +1,19 @@
+[env]
+JAVA_TOOL_OPTIONS = "-Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8"
+_.file = ".env"
+
+[tools]
+java = "27"
+maven = "3.9.12"
+lefthook = "latest"
+
+[hooks]
+postinstall = { task = "setup" }
+
+[tasks.setup]
+description = "Installs everything needed"
+run = "lefthook install"
+
+[tasks.fix]
+description = "Formats backend"
+run = "mvn spotless:apply"

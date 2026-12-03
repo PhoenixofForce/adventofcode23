@@ -2,12 +2,15 @@ package dev.phoenixofforce.adventofcode.y2023.day11;
 
 import dev.phoenixofforce.adventofcode.meta.Puzzle;
 import dev.phoenixofforce.adventofcode.meta.PuzzleInput;
+
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+
 import org.springframework.stereotype.Component;
 
 import java.util.*;
+
 @Component
 public class Day11_2023 implements Puzzle {
 
@@ -15,6 +18,7 @@ public class Day11_2023 implements Puzzle {
     @AllArgsConstructor
     @EqualsAndHashCode
     static class Position {
+
         private long x, y;
     }
 
@@ -29,25 +33,27 @@ public class Day11_2023 implements Puzzle {
     }
 
     private List<Integer> emptyColumns;
+
     private List<Integer> emptyRows;
+
     private long getExpansionDistance(PuzzleInput input, long expansionSize) {
         List<String> lines = input.getLines();
 
         //Expand
-        if(emptyColumns == null || emptyRows == null) {
+        if (emptyColumns == null || emptyRows == null) {
             emptyColumns = new ArrayList<>();
             emptyRows = new ArrayList<>();
 
-            for(int i = 0; i < lines.size(); i++) {
+            for (int i = 0; i < lines.size(); i++) {
                 String current = lines.get(i);
-                if(current.chars().noneMatch(e -> e == '#')) {
+                if (current.chars().noneMatch(e -> e == '#')) {
                     emptyRows.add(i);
                 }
             }
 
-            for(int i = 0; i < lines.get(0).length(); i++) {
+            for (int i = 0; i < lines.get(0).length(); i++) {
                 int finalI = i;
-                if(lines.stream().noneMatch(line -> line.charAt(finalI) == '#')) {
+                if (lines.stream().noneMatch(line -> line.charAt(finalI) == '#')) {
                     emptyColumns.add(i);
                 }
             }
@@ -55,10 +61,10 @@ public class Day11_2023 implements Puzzle {
 
         //Distances
         List<Position> galaxies = new ArrayList<>();
-        for(int y = 0; y < lines.size(); y++) {
-            for(int x = 0; x < lines.get(y).length(); x++) {
+        for (int y = 0; y < lines.size(); y++) {
+            for (int x = 0; x < lines.get(y).length(); x++) {
 
-                if(lines.get(y).charAt(x) == '#') {
+                if (lines.get(y).charAt(x) == '#') {
                     int finalX = x;
                     long xDiff = emptyColumns.stream()
                         .filter(xl -> xl < finalX).count() * (expansionSize - 1);
@@ -73,9 +79,9 @@ public class Day11_2023 implements Puzzle {
         }
 
         long out = 0;
-        for(int i = 0; i < galaxies.size() - 1; i++) {
+        for (int i = 0; i < galaxies.size() - 1; i++) {
             Position galaxy1 = galaxies.get(i);
-            for(int j = i + 1; j < galaxies.size(); j++) {
+            for (int j = i + 1; j < galaxies.size(); j++) {
                 Position galaxy2 = galaxies.get(j);
 
                 out += Math.abs(galaxy2.x - galaxy1.x) + Math.abs(galaxy2.y - galaxy1.y);
@@ -83,6 +89,5 @@ public class Day11_2023 implements Puzzle {
         }
         return out;
     }
-
 
 }

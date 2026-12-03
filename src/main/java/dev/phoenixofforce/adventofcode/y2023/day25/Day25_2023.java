@@ -3,6 +3,7 @@ package dev.phoenixofforce.adventofcode.y2023.day25;
 import dev.phoenixofforce.adventofcode.meta.Puzzle;
 import dev.phoenixofforce.adventofcode.meta.PuzzleInput;
 import dev.phoenixofforce.adventofcode.solver.Dijkstra;
+
 import org.springframework.stereotype.Component;
 
 import java.util.*;
@@ -17,15 +18,15 @@ public class Day25_2023 implements Puzzle {
         Map<String, List<String>> connections = new HashMap<>();
 
         //Parse Input
-        for(String line: input.getLines()) {
+        for (String line : input.getLines()) {
             String[] rawConnections = line.replace(":", "")
                 .split(" ");
 
-            for(int i = 1; i < rawConnections.length; i++) {
-                if(!connections.containsKey(rawConnections[0])) connections.put(rawConnections[0], new ArrayList<>());
-                if(!connections.containsKey(rawConnections[i])) connections.put(rawConnections[i], new ArrayList<>());
-                if(!allPoints.contains(rawConnections[0])) allPoints.add(rawConnections[0]);
-                if(!allPoints.contains(rawConnections[1])) allPoints.add(rawConnections[1]);
+            for (int i = 1; i < rawConnections.length; i++) {
+                if (!connections.containsKey(rawConnections[0])) connections.put(rawConnections[0], new ArrayList<>());
+                if (!connections.containsKey(rawConnections[i])) connections.put(rawConnections[i], new ArrayList<>());
+                if (!allPoints.contains(rawConnections[0])) allPoints.add(rawConnections[0]);
+                if (!allPoints.contains(rawConnections[1])) allPoints.add(rawConnections[1]);
 
                 connections.get(rawConnections[0]).add(rawConnections[i]);
                 connections.get(rawConnections[i]).add(rawConnections[0]);
@@ -49,41 +50,44 @@ public class Day25_2023 implements Puzzle {
         Dijkstra.End<String> path = findPathWithoutPaths(firstElement, secondElement, connections, List.of());
         List<String> firstPath = path.getPath();
         List<List<String>> allPaths = new ArrayList<>();
-        for(int i = 0; i < firstPath.size() - 1; i++) {
+        for (int i = 0; i < firstPath.size() - 1; i++) {
             allPaths.add(List.of(firstPath.get(i), firstPath.get(i + 1)));
         }
 
         path = findPathWithoutPaths(firstElement, secondElement, connections, allPaths);
         List<String> secondPath = path.getPath();
-        for(int i = 0; i < secondPath.size() - 1; i++) {
+        for (int i = 0; i < secondPath.size() - 1; i++) {
             allPaths.add(List.of(secondPath.get(i), secondPath.get(i + 1)));
         }
 
         path = findPathWithoutPaths(firstElement, secondElement, connections, allPaths);
         List<String> thirdPath = path.getPath();
-        for(int i = 0; i < thirdPath.size() - 1; i++) {
+        for (int i = 0; i < thirdPath.size() - 1; i++) {
             allPaths.add(List.of(thirdPath.get(i), thirdPath.get(i + 1)));
         }
 
         //iterate through all paths and remove one bridge each
         //if there are two groups add them to the answer
         List<Integer> answers = new ArrayList<>();
-        for(int i = 0; i < firstPath.size() - 1; i++) {
-            for(int j = 0; j < secondPath.size() - 1; j++) {
-                for(int k = 0; k < thirdPath.size() - 1; k++) {
+        for (int i = 0; i < firstPath.size() - 1; i++) {
+            for (int j = 0; j < secondPath.size() - 1; j++) {
+                for (int k = 0; k < thirdPath.size() - 1; k++) {
 
                     List<List<String>> removedPaths = List.of(
                         List.of(firstPath.get(i), firstPath.get(i + 1)),
                         List.of(secondPath.get(j), secondPath.get(j + 1)),
-                        List.of(thirdPath.get(k), thirdPath.get(k + 1))
-                    );
-                    Dijkstra.End<String> possiblePath = findPathWithoutPaths(firstElement, secondElement, connections, removedPaths);
+                        List.of(thirdPath.get(k), thirdPath.get(k + 1)));
+                    Dijkstra.End<String> possiblePath = findPathWithoutPaths(
+                        firstElement,
+                        secondElement,
+                        connections,
+                        removedPaths);
 
-                    if(possiblePath.getDistance() < 10 * allPoints.size()) continue;
+                    if (possiblePath.getDistance() < 10 * allPoints.size()) continue;
                     System.out.println(removedPaths + " must be removed");
 
                     List<List<String>> groups = findGroups(connections, allPoints, removedPaths);
-                    if(groups.size() == 2) {
+                    if (groups.size() == 2) {
                         answers.add(groups.get(0).size() * groups.get(1).size());
                     }
                 }
@@ -94,13 +98,14 @@ public class Day25_2023 implements Puzzle {
         return answers.size() == 1 ? answers.get(0) : 0;
     }
 
-    private Dijkstra.End<String> findPathWithoutPaths(String firstElement, String secondElement, Map<String, List<String>> connections, List<List<String>> removed) {
+    private Dijkstra.End<String> findPathWithoutPaths(String firstElement, String secondElement,
+        Map<String, List<String>> connections, List<List<String>> removed) {
         Map<String, List<String>> connectionsWithoutRemoved = new HashMap<>();
-        for(String key: connections.keySet()) {
+        for (String key : connections.keySet()) {
             connectionsWithoutRemoved.put(key, new ArrayList<>(connections.get(key)));
         }
 
-        if(!removed.isEmpty()) {
+        if (!removed.isEmpty()) {
             removed.forEach(e -> connectionsWithoutRemoved.get(e.get(0)).remove(e.get(1)));
             removed.forEach(e -> connectionsWithoutRemoved.get(e.get(1)).remove(e.get(0)));
         }
@@ -112,13 +117,14 @@ public class Day25_2023 implements Puzzle {
             .getLast();
     }
 
-    private List<List<String>> findGroups(Map<String, List<String>> connections, List<String> allPoints, List<List<String>> removed) {
+    private List<List<String>> findGroups(Map<String, List<String>> connections, List<String> allPoints,
+        List<List<String>> removed) {
         Map<String, List<String>> connectionsWithoutRemoved = new HashMap<>();
-        for(String key: connections.keySet()) {
+        for (String key : connections.keySet()) {
             connectionsWithoutRemoved.put(key, new ArrayList<>(connections.get(key)));
         }
 
-        if(!removed.isEmpty()) {
+        if (!removed.isEmpty()) {
             removed.forEach(e -> connectionsWithoutRemoved.get(e.get(0)).remove(e.get(1)));
             removed.forEach(e -> connectionsWithoutRemoved.get(e.get(1)).remove(e.get(0)));
         }
@@ -127,23 +133,27 @@ public class Day25_2023 implements Puzzle {
         List<String> visited = new ArrayList<>();
         List<List<String>> groups = new ArrayList<>();
 
-        for(String initialPoint: allPoints) {
+        for (String initialPoint : allPoints) {
             open.add(initialPoint);
 
-            while(!open.isEmpty()) {
+            while (!open.isEmpty()) {
                 String point = open.remove(0);
-                if(visited.contains(point)) continue;
+                if (visited.contains(point)) continue;
 
-                Optional<List<String>> possibleContainingGroup = groups.stream().filter(group -> group.stream().anyMatch(pointInGroup -> connectionsWithoutRemoved.get(pointInGroup).contains(point))).findFirst();
+                Optional<List<String>> possibleContainingGroup = groups.stream()
+                    .filter(
+                        group -> group.stream()
+                            .anyMatch(pointInGroup -> connectionsWithoutRemoved.get(pointInGroup).contains(point)))
+                    .findFirst();
                 List<String> group = possibleContainingGroup.orElse(new ArrayList<>());
-                if(possibleContainingGroup.isEmpty()) groups.add(group);
+                if (possibleContainingGroup.isEmpty()) groups.add(group);
 
                 List<String> toAdd = new ArrayList<>(connectionsWithoutRemoved.get(point));
                 toAdd.add(point);
                 visited.add(point);
                 open.addAll(toAdd);
                 toAdd.forEach(e -> {
-                    if(!group.contains(e)) {
+                    if (!group.contains(e)) {
                         group.add(e);
                     }
                 });

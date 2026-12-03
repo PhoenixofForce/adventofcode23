@@ -1,10 +1,12 @@
 package dev.phoenixofforce.adventofcode.y2024.day22;
 
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import org.springframework.stereotype.Component;
 import dev.phoenixofforce.adventofcode.meta.Puzzle;
 import dev.phoenixofforce.adventofcode.meta.PuzzleInput;
+
+import lombok.AllArgsConstructor;
+import lombok.Data;
+
+import org.springframework.stereotype.Component;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -21,8 +23,10 @@ public class Day22_2024 implements Puzzle {
             .sum();
     }
 
-    @Data @AllArgsConstructor
+    @Data
+    @AllArgsConstructor
     private static class PriceHistory {
+
         private long change0, change1, change2, change3;
     }
 
@@ -36,7 +40,7 @@ public class Day22_2024 implements Puzzle {
             .toList();
 
         List<Map<PriceHistory, Long>> priceEvolution = new ArrayList<>();
-        for(List<Long> price: prices) {
+        for (List<Long> price : prices) {
             Map<PriceHistory, Long> evolution = getPriceHistoryMap(price);
             priceEvolution.add(evolution);
         }
@@ -46,16 +50,16 @@ public class Day22_2024 implements Puzzle {
             .collect(Collectors.toSet());
 
         return allPriceHistories.stream()
-            .mapToLong(history -> priceEvolution.stream()
-                .mapToLong(historyMap -> historyMap.getOrDefault(history, 0L))
-                .sum()
-            )
+            .mapToLong(
+                history -> priceEvolution.stream()
+                    .mapToLong(historyMap -> historyMap.getOrDefault(history, 0L))
+                    .sum())
             .max().orElse(0);
     }
 
     private static Map<PriceHistory, Long> getPriceHistoryMap(List<Long> price) {
         Map<PriceHistory, Long> evolution = new HashMap<>();
-        for(int i = 4; i < price.size(); i++) {
+        for (int i = 4; i < price.size(); i++) {
             long priceDiff0 = price.get(i - 3) - price.get(i - 4);
             long priceDiff1 = price.get(i - 2) - price.get(i - 3);
             long priceDiff2 = price.get(i - 1) - price.get(i - 2);
@@ -63,7 +67,7 @@ public class Day22_2024 implements Puzzle {
             long actualPrice = price.get(i);
 
             PriceHistory current = new PriceHistory(priceDiff0, priceDiff1, priceDiff2, priceDiff3);
-            if(!evolution.containsKey(current)) evolution.put(current, actualPrice);
+            if (!evolution.containsKey(current)) evolution.put(current, actualPrice);
         }
         return evolution;
     }
@@ -71,7 +75,7 @@ public class Day22_2024 implements Puzzle {
     private List<Long> generateSecretNumbers(long secretNumber) {
         List<Long> secretNumbers = new ArrayList<>();
         secretNumbers.add(secretNumber);
-        for(int i = 0; i < 2000; i++) {
+        for (int i = 0; i < 2000; i++) {
             secretNumber = getNextSecretNumber(secretNumber);
             secretNumbers.add(secretNumber);
         }
@@ -79,7 +83,7 @@ public class Day22_2024 implements Puzzle {
     }
 
     private long generate2000thsSecretNumber(long secretNumber) {
-        for(int i = 0; i < 2000; i++) {
+        for (int i = 0; i < 2000; i++) {
             secretNumber = getNextSecretNumber(secretNumber);
         }
         return secretNumber;

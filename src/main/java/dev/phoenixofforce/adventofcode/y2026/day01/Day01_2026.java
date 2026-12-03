@@ -1,9 +1,11 @@
 package dev.phoenixofforce.adventofcode.y2026.day01;
 
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Component;
 import dev.phoenixofforce.adventofcode.meta.Puzzle;
 import dev.phoenixofforce.adventofcode.meta.PuzzleInput;
+
+import lombok.extern.slf4j.Slf4j;
+
+import org.springframework.stereotype.Component;
 
 import java.util.Comparator;
 import java.util.Map;
@@ -27,17 +29,17 @@ public class Day01_2026 implements Puzzle {
 
     public long solve(PuzzleInput input, boolean reverse) {
         Comparator<Map.Entry<String, Long>> comparator = Comparator.comparingLong(Map.Entry<String, Long>::getValue);
-        if(reverse) comparator = comparator.reversed();
+        if (reverse) comparator = comparator.reversed();
 
         return input.getLines()
-                .stream()
-                .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()))
-                .entrySet()
-                .stream().sorted(comparator)
-                .limit(3)
-                .map(Map.Entry::getKey)
-                .mapToLong(Long::parseLong)
-                .reduce(1, (a, b) -> a * b);
+            .stream()
+            .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()))
+            .entrySet()
+            .stream().sorted(comparator)
+            .limit(3)
+            .map(Map.Entry::getKey)
+            .mapToLong(Long::parseLong)
+            .reduce(1, (a, b) -> a * b);
     }
 
 }

@@ -1,8 +1,9 @@
 package dev.phoenixofforce.adventofcode.y2024.day19;
 
-import org.springframework.stereotype.Component;
 import dev.phoenixofforce.adventofcode.meta.Puzzle;
 import dev.phoenixofforce.adventofcode.meta.PuzzleInput;
+
+import org.springframework.stereotype.Component;
 
 import java.util.*;
 
@@ -31,13 +32,14 @@ public class Day19_2024 implements Puzzle {
     }
 
     private final Map<String, Long> cache = new HashMap<>();
+
     private long waysPossible(List<String> availableTowels, String pattern) {
-        if(pattern.isEmpty()) return 1;
-        if(cache.containsKey(pattern)) return cache.get(pattern);
+        if (pattern.isEmpty()) return 1;
+        if (cache.containsKey(pattern)) return cache.get(pattern);
 
         long out = 0;
-        for(String towel: availableTowels) {
-            if(pattern.startsWith(towel)) {
+        for (String towel : availableTowels) {
+            if (pattern.startsWith(towel)) {
                 out += waysPossible(availableTowels, pattern.substring(towel.length()));
             }
         }

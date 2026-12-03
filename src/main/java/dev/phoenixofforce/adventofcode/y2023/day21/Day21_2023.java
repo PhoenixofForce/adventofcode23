@@ -1,13 +1,11 @@
 package dev.phoenixofforce.adventofcode.y2023.day21;
 
-import dev.phoenixofforce.adventofcode.solver.Direction;
-import dev.phoenixofforce.adventofcode.solver.Position;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.EqualsAndHashCode;
-import org.springframework.stereotype.Component;
 import dev.phoenixofforce.adventofcode.meta.Puzzle;
 import dev.phoenixofforce.adventofcode.meta.PuzzleInput;
+import dev.phoenixofforce.adventofcode.solver.Direction;
+import dev.phoenixofforce.adventofcode.solver.Position;
+
+import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.util.*;
@@ -19,9 +17,9 @@ public class Day21_2023 implements Puzzle {
     @Override
     public Object solvePart1(PuzzleInput input) {
         Position start = null;
-        for(int y = 0; y < input.getLines().size(); y++) {
-            for(int x = 0; x < input.getLines().get(0).length(); x++) {
-                if(input.getChar(x, y) == 'S') {
+        for (int y = 0; y < input.getLines().size(); y++) {
+            for (int x = 0; x < input.getLines().get(0).length(); x++) {
+                if (input.getChar(x, y) == 'S') {
                     start = new Position(x, y);
                     break;
                 }
@@ -31,7 +29,7 @@ public class Day21_2023 implements Puzzle {
         Set<Position> currentPosition = new HashSet<>();
         currentPosition.add(start);
 
-        for(int i = 0; i < 64; i++) {
+        for (int i = 0; i < 64; i++) {
             currentPosition = currentPosition.stream()
                 .map(pos -> Direction.getNeighbors4((int) pos.getX(), (int) pos.getY()))
                 .map(list -> list.stream().map(array -> new Position(array[0], array[1])).toList())
@@ -49,9 +47,9 @@ public class Day21_2023 implements Puzzle {
     @Override
     public Object solvePart2(PuzzleInput input) {
         Position start = null;
-        for(int y = 0; y < input.getLines().size(); y++) {
-            for(int x = 0; x < input.getLines().get(0).length(); x++) {
-                if(input.getChar(x, y) == 'S') {
+        for (int y = 0; y < input.getLines().size(); y++) {
+            for (int x = 0; x < input.getLines().get(0).length(); x++) {
+                if (input.getChar(x, y) == 'S') {
                     start = new Position(x, y);
                     break;
                 }
@@ -62,7 +60,7 @@ public class Day21_2023 implements Puzzle {
         currentPosition.add(start);
 
         List<Integer> formulaPoints = new ArrayList<>();
-        for(int i = 1; i <= 65 + 2 * 131; i++) {
+        for (int i = 1; i <= 65 + 2 * 131; i++) {
             currentPosition = currentPosition.stream()
                 .map(pos -> Direction.getNeighbors4((int) pos.getX(), (int) pos.getY()))
                 .map(list -> list.stream().map(array -> new Position(array[0], array[1])).toList())
@@ -71,7 +69,7 @@ public class Day21_2023 implements Puzzle {
                 .filter(e -> input.getCharTranscending(e.getX(), e.getY()) != '#')
                 .collect(Collectors.toSet());
 
-            if((i-65) % 131 == 0) {
+            if ((i - 65) % 131 == 0) {
                 formulaPoints.add(currentPosition.size());
             }
         }

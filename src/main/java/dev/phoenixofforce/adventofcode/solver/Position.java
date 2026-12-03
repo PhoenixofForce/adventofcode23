@@ -10,7 +10,9 @@ import lombok.EqualsAndHashCode;
 public class Position implements Comparable<Position> {
 
     private final long x;
+
     private final long y;
+
     private final long z;
 
     public Position(long x, long y) {
@@ -56,8 +58,8 @@ public class Position implements Comparable<Position> {
 
     @Override
     public int compareTo(Position o) {
-        if(this.x == o.x) {
-            if(this.y == o.y) return Long.compare(z, o.z);
+        if (this.x == o.x) {
+            if (this.y == o.y) return Long.compare(z, o.z);
             return Long.compare(y, o.y);
         }
         return Long.compare(x, o.x);
@@ -65,6 +67,6 @@ public class Position implements Comparable<Position> {
 
     @Override
     public String toString() {
-        return "(" + x + " | " + y + (z != 0? " | " + z: "") + ")";
+        return "(" + x + " | " + y + (z != 0 ? " | " + z : "") + ")";
     }
 }

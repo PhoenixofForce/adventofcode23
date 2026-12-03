@@ -1,0 +1,6 @@
+pre-commit:
+  jobs:
+    - name: spotless
+      glob: "*.java"
+      run: mvn -q com.diffplug.spotless:spotless-maven-plugin:apply
+      stage_fixed: true

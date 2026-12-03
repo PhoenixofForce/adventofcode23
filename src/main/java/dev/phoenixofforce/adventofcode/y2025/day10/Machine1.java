@@ -10,27 +10,30 @@ import java.util.List;
 public class Machine1 {
 
     private final boolean[] lights;
+
     private final boolean[] lightsGoal;
+
     private List<List<Integer>> buttons = new ArrayList<>();
+
     private int pressedButtons = 0;
 
     public Machine1(String line) {
         String[] parts = line.split(" ");
         List<Boolean> lightsProxy = Arrays.stream(parts[0].substring(1, parts[0].length() - 1).split(""))
-                .map(e -> e.equals("#")).toList();
+            .map(e -> e.equals("#")).toList();
 
         lights = new boolean[lightsProxy.size()];
         lightsGoal = new boolean[lightsProxy.size()];
-        for(int i = 0; i < lightsProxy.size(); i++) {
+        for (int i = 0; i < lightsProxy.size(); i++) {
             lightsGoal[i] = lightsProxy.get(i);
             lights[i] = false;
         }
 
-        for(int i = 1; i < parts.length - 1; i++) {
+        for (int i = 1; i < parts.length - 1; i++) {
             String part = parts[i].substring(1, parts[i].length() - 1);
             List<Integer> button = Arrays.stream(part.split(","))
-                    .map(Integer::parseInt)
-                    .toList();
+                .map(Integer::parseInt)
+                .toList();
 
             buttons.add(button);
         }
@@ -44,8 +47,8 @@ public class Machine1 {
     }
 
     public boolean isDone() {
-        for(int i = 0; i < lights.length; i++) {
-            if(lights[i] != lightsGoal[i]) return false;
+        for (int i = 0; i < lights.length; i++) {
+            if (lights[i] != lightsGoal[i]) return false;
         }
         return true;
     }
@@ -56,7 +59,7 @@ public class Machine1 {
 
     @Override
     public boolean equals(Object o) {
-        if(!(o instanceof Machine1 m)) {
+        if (!(o instanceof Machine1 m)) {
             return false;
         }
         return hashCode() == m.hashCode();

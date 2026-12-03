@@ -1,16 +1,18 @@
 package dev.phoenixofforce.adventofcode.y2025.day04;
 
-import dev.phoenixofforce.adventofcode.solver.Position;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Component;
 import dev.phoenixofforce.adventofcode.meta.Puzzle;
 import dev.phoenixofforce.adventofcode.meta.PuzzleInput;
+
+import lombok.extern.slf4j.Slf4j;
+
+import org.springframework.stereotype.Component;
 
 @Slf4j
 @Component
 public class Day04_2025 implements Puzzle {
 
-    private record RemovedState(PuzzleInput newState, int removedRolls) {}
+    private record RemovedState(PuzzleInput newState, int removedRolls) {
+    }
 
     @Override
     public Object solvePart1(PuzzleInput input) {
@@ -37,21 +39,21 @@ public class Day04_2025 implements Puzzle {
         PuzzleInput copy = input.clone();
         int availableRolls = 0;
 
-        for(int x = 0; x < input.width(); x++) {
-            for(int y = 0; y < input.height(); y++) {
-                if(input.getChar(x, y) != '@') continue;
+        for (int x = 0; x < input.width(); x++) {
+            for (int y = 0; y < input.height(); y++) {
+                if (input.getChar(x, y) != '@') continue;
                 int adjacentCount = 0;
-                for(int dx = -1; dx <= 1; dx++) {
-                    for(int dy = -1; dy <= 1; dy++) {
-                        if(dx == 0 && dy == 0) continue;
+                for (int dx = -1; dx <= 1; dx++) {
+                    for (int dy = -1; dy <= 1; dy++) {
+                        if (dx == 0 && dy == 0) continue;
                         int nx = x + dx;
                         int ny = y + dy;
 
-                        if(!input.inbounds(nx, ny)) continue;
-                        if(input.getChar(nx, ny) == '@') adjacentCount++;
+                        if (!input.inbounds(nx, ny)) continue;
+                        if (input.getChar(nx, ny) == '@') adjacentCount++;
                     }
                 }
-                if(adjacentCount < 4) {
+                if (adjacentCount < 4) {
                     availableRolls++;
                     copy.setChar(x, y, ' ');
                 }

@@ -1,6 +1,7 @@
 package dev.phoenixofforce.adventofcode.y2026.day04;
 
 import dev.phoenixofforce.adventofcode.DayTester;
+
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.TestFactory;
 

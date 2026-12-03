@@ -13,12 +13,13 @@ public class TimeUtil {
         minutes -= hours * 60;
 
         String out = "";
-        if(hours > 0) out += hours + "h   ";
-        if(hours > 0 || minutes > 0) out += minutes + "min   ";
-        if(hours > 0 || minutes > 0 || seconds > 0) out += seconds + "s   ";
+        if (hours > 0) out += hours + "h   ";
+        if (hours > 0 || minutes > 0) out += minutes + "min   ";
+        if (hours > 0 || minutes > 0 || seconds > 0) out += seconds + "s   ";
 
         String millisAsString = millis + "";
-        if(millisAsString.contains(".") && millisAsString.startsWith("0")) millisAsString = millisAsString.substring(0, Math.min(millisAsString.length(), millisAsString.indexOf(".") + 4));
+        if (millisAsString.contains(".") && millisAsString.startsWith("0")) millisAsString = millisAsString
+            .substring(0, Math.min(millisAsString.length(), millisAsString.indexOf(".") + 4));
         out += millisAsString + "ms";
 
         return out;

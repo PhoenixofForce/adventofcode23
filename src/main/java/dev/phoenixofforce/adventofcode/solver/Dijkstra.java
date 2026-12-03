@@ -1,6 +1,5 @@
 package dev.phoenixofforce.adventofcode.solver;
 
-
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.extern.slf4j.Slf4j;
@@ -10,208 +9,218 @@ import java.util.*;
 @Slf4j
 public class Dijkstra<State> {
 
-	public interface Accumulator<State> {
-		long accumulate(State state, long sum);
-	}
+    public interface Accumulator<State> {
 
-	public interface NeighborFinder<State> {
-		Collection<State> getNeighbors(State state);
-	}
+        long accumulate(State state, long sum);
+    }
 
-	public interface Heuristic<State> {
-		int heuristic(State t);
-	}
+    public interface NeighborFinder<State> {
 
-	public interface EndFinder<State> {
-		boolean isEnd(State t);
-	}
+        Collection<State> getNeighbors(State state);
+    }
 
-	@Data
-	public static class End<State> {
-		private final State endElement;
+    public interface Heuristic<State> {
 
-		@EqualsAndHashCode.Exclude
-		private final long distance;
+        int heuristic(State t);
+    }
 
-		@EqualsAndHashCode.Exclude
-		private final List<State> path;
+    public interface EndFinder<State> {
 
-		public boolean isEmpty() {
-			return endElement == null || distance == Long.MAX_VALUE || path.isEmpty();
-		}
-	}
+        boolean isEnd(State t);
+    }
 
-	private int iterations_per_print = -1;
+    @Data
+    public static class End<State> {
 
-	private State start;
-	private EndFinder<State> endFinder;
-	private NeighborFinder<State> neighborFinder;
-	private Accumulator<State> accumulator;
-	private Heuristic<State> heuristic;
+        private final State endElement;
 
-	private Dijkstra(State start) {
-		this.start = start;
-		this.accumulator = (e, score) -> score + 1;
-		this.heuristic = e -> 0;
-	}
+        @EqualsAndHashCode.Exclude
+        private final long distance;
 
-	public static <State> Dijkstra<State> from(State start) {
-		return new Dijkstra<>(start);
-	}
+        @EqualsAndHashCode.Exclude
+        private final List<State> path;
 
-	public Dijkstra<State> to(State end) {
-		this.endFinder = e -> e.equals(end);
-		return this;
-	}
+        public boolean isEmpty() {
+            return endElement == null || distance == Long.MAX_VALUE || path.isEmpty();
+        }
+    }
 
-	public Dijkstra<State> to(EndFinder<State> endFinder) {
-		this.endFinder = endFinder;
-		return this;
-	}
+    private int iterations_per_print = -1;
 
-	public Dijkstra<State> generateNextSteps(NeighborFinder<State> neighborFinder) {
-		this.neighborFinder = neighborFinder;
-		return this;
-	}
+    private State start;
 
-	public Dijkstra<State> withAccumulator(Accumulator<State> accumulator) {
-		this.accumulator = accumulator;
-		return this;
-	}
+    private EndFinder<State> endFinder;
 
-	public Dijkstra<State> withHeuristic(Heuristic<State> heuristic) {
-		this.heuristic = heuristic;
-		return this;
-	}
+    private NeighborFinder<State> neighborFinder;
 
-	public Dijkstra<State> withDebugPrintEveryIteration(int iterations_per_print) {
-		this.iterations_per_print = iterations_per_print;
-		return this;
-	}
+    private Accumulator<State> accumulator;
 
-	public End<State> getFirst() {
-		return findPath(false);
-	}
+    private Heuristic<State> heuristic;
 
-	public End<State> getLast() {
-		return findPath(true);
-	}
+    private Dijkstra(State start) {
+        this.start = start;
+        this.accumulator = (e, score) -> score + 1;
+        this.heuristic = e -> 0;
+    }
 
-	public List<End<State>> getAll() {
-		return bfs();
-	}
+    public static <State> Dijkstra<State> from(State start) {
+        return new Dijkstra<>(start);
+    }
 
+    public Dijkstra<State> to(State end) {
+        this.endFinder = e -> e.equals(end);
+        return this;
+    }
 
-	private End<State> pathNotFound() {
-		return new End<>(null, Long.MAX_VALUE, List.of());
-	}
+    public Dijkstra<State> to(EndFinder<State> endFinder) {
+        this.endFinder = endFinder;
+        return this;
+    }
 
-	private End<State> findPath(boolean returnLast) {
+    public Dijkstra<State> generateNextSteps(NeighborFinder<State> neighborFinder) {
+        this.neighborFinder = neighborFinder;
+        return this;
+    }
 
-		if(start == null) throw new RuntimeException("Start must be set");
-		if(endFinder == null) throw new RuntimeException("End must be set");
-		if(neighborFinder == null) throw new RuntimeException("State Generator must be set");
+    public Dijkstra<State> withAccumulator(Accumulator<State> accumulator) {
+        this.accumulator = accumulator;
+        return this;
+    }
 
-		Map<State, Long> distances = new HashMap<>();
-		Map<State, State> previousElements = new HashMap<>();
-		distances.put(start, 0L);
+    public Dijkstra<State> withHeuristic(Heuristic<State> heuristic) {
+        this.heuristic = heuristic;
+        return this;
+    }
 
-		Set<State> closed = new HashSet<>();
-		PriorityQueue<State> open = new PriorityQueue<>(Comparator.comparingLong(a -> distances.containsKey(a)? distances.get(a) + heuristic.heuristic(a): Long.MAX_VALUE));
-		open.add(start);
+    public Dijkstra<State> withDebugPrintEveryIteration(int iterations_per_print) {
+        this.iterations_per_print = iterations_per_print;
+        return this;
+    }
 
-		int iterations = 0;
-		End<State> lastEnd = null;
-		while(!open.isEmpty()) {
-			State currentState = open.remove();
-			long currentScore = distances.get(currentState);
+    public End<State> getFirst() {
+        return findPath(false);
+    }
 
-			if(iterations_per_print > 0 && iterations % iterations_per_print == 0)
-				log.info("score: {}, open: {}, closed: {}", currentScore, open.size(), closed.size());
-			iterations++;
+    public End<State> getLast() {
+        return findPath(true);
+    }
 
-			if(endFinder.isEnd(currentState)) {
-				lastEnd = generateEndObject(currentState, previousElements, distances);
-				if(!returnLast) {
-					return lastEnd;
-				}
-				continue;
-			}
+    public List<End<State>> getAll() {
+        return bfs();
+    }
 
-			for(State newState: neighborFinder.getNeighbors(currentState)) {
-				long scoreOfNewState = accumulator.accumulate(newState, currentScore);
+    private End<State> pathNotFound() {
+        return new End<>(null, Long.MAX_VALUE, List.of());
+    }
 
-				if(closed.contains(newState) || scoreOfNewState >= distances.getOrDefault(newState, Long.MAX_VALUE)) {
-					continue;
-				}
+    private End<State> findPath(boolean returnLast) {
 
-				distances.put(newState, scoreOfNewState);
-				previousElements.put(newState, currentState);
+        if (start == null) throw new RuntimeException("Start must be set");
+        if (endFinder == null) throw new RuntimeException("End must be set");
+        if (neighborFinder == null) throw new RuntimeException("State Generator must be set");
 
-				open.remove(newState);
-				open.add(newState);
-			}
+        Map<State, Long> distances = new HashMap<>();
+        Map<State, State> previousElements = new HashMap<>();
+        distances.put(start, 0L);
 
-			closed.add(currentState);
-		}
+        Set<State> closed = new HashSet<>();
+        PriorityQueue<State> open = new PriorityQueue<>(
+            Comparator.comparingLong(
+                a -> distances.containsKey(a) ? distances.get(a) + heuristic.heuristic(a) : Long.MAX_VALUE));
+        open.add(start);
 
-		if(lastEnd != null) return lastEnd;
+        int iterations = 0;
+        End<State> lastEnd = null;
+        while (!open.isEmpty()) {
+            State currentState = open.remove();
+            long currentScore = distances.get(currentState);
 
-		log.warn("No Path was found");
-		return pathNotFound();
-	}
+            if (iterations_per_print > 0 && iterations % iterations_per_print == 0)
+                log.info("score: {}, open: {}, closed: {}", currentScore, open.size(), closed.size());
+            iterations++;
 
-	private List<End<State>> bfs() {
-		End<State> startState = new End<>(start, 0, List.of(start));
+            if (endFinder.isEnd(currentState)) {
+                lastEnd = generateEndObject(currentState, previousElements, distances);
+                if (!returnLast) {
+                    return lastEnd;
+                }
+                continue;
+            }
 
-		Map<State, Long> smallestScoreForPosition = new HashMap<>();
-		PriorityQueue<End<State>> open = new PriorityQueue<>(Comparator.comparingLong(End::getDistance));
-		open.add(startState);
+            for (State newState : neighborFinder.getNeighbors(currentState)) {
+                long scoreOfNewState = accumulator.accumulate(newState, currentScore);
 
-		List<End<State>> ends = new ArrayList<>();
+                if (closed.contains(newState) || scoreOfNewState >= distances.getOrDefault(newState, Long.MAX_VALUE)) {
+                    continue;
+                }
 
-		int iterations = 0;
-		while(!open.isEmpty()) {
-			End<State> current = open.remove();
+                distances.put(newState, scoreOfNewState);
+                previousElements.put(newState, currentState);
 
-			if(iterations_per_print > 0 && iterations % iterations_per_print == 0)
-				log.info("score: {}, open: {}", current.getDistance(), open.size());
-			iterations++;
+                open.remove(newState);
+                open.add(newState);
+            }
 
-			if(endFinder.isEnd(current.getEndElement())) {
-				ends.add(current);
-				continue;
-			}
+            closed.add(currentState);
+        }
 
-			Collection<State> nextMoves = neighborFinder.getNeighbors(current.getEndElement());
-			for(State next: nextMoves) {
-				long scoreOfNewState = accumulator.accumulate(next, current.getDistance());
+        if (lastEnd != null) return lastEnd;
 
-				if(current.getPath().contains(next)) continue;
-				if(scoreOfNewState > smallestScoreForPosition.getOrDefault(next, Long.MAX_VALUE)) {
-					continue;
-				}
+        log.warn("No Path was found");
+        return pathNotFound();
+    }
 
-				List<State> path = new ArrayList<>(current.getPath());
-				path.add(next);
+    private List<End<State>> bfs() {
+        End<State> startState = new End<>(start, 0, List.of(start));
 
-				End<State> newState = new End<>(next, scoreOfNewState, path);
-				open.add(newState);
-				smallestScoreForPosition.put(next, newState.getDistance());
-			}
-		}
+        Map<State, Long> smallestScoreForPosition = new HashMap<>();
+        PriorityQueue<End<State>> open = new PriorityQueue<>(Comparator.comparingLong(End::getDistance));
+        open.add(startState);
 
-		return ends;
-	}
+        List<End<State>> ends = new ArrayList<>();
 
-	private static <State> End<State> generateEndObject(State pos, Map<State, State> pre, Map<State, Long> distances) {
-		List<State> path = new ArrayList<>();
-		State t = pos;
-		while(t != null) {
-			path.add(t);
-			t = pre.get(t);
-		}
+        int iterations = 0;
+        while (!open.isEmpty()) {
+            End<State> current = open.remove();
 
-		return new End<>(pos, distances.get(pos), path.reversed());
-	}
+            if (iterations_per_print > 0 && iterations % iterations_per_print == 0)
+                log.info("score: {}, open: {}", current.getDistance(), open.size());
+            iterations++;
+
+            if (endFinder.isEnd(current.getEndElement())) {
+                ends.add(current);
+                continue;
+            }
+
+            Collection<State> nextMoves = neighborFinder.getNeighbors(current.getEndElement());
+            for (State next : nextMoves) {
+                long scoreOfNewState = accumulator.accumulate(next, current.getDistance());
+
+                if (current.getPath().contains(next)) continue;
+                if (scoreOfNewState > smallestScoreForPosition.getOrDefault(next, Long.MAX_VALUE)) {
+                    continue;
+                }
+
+                List<State> path = new ArrayList<>(current.getPath());
+                path.add(next);
+
+                End<State> newState = new End<>(next, scoreOfNewState, path);
+                open.add(newState);
+                smallestScoreForPosition.put(next, newState.getDistance());
+            }
+        }
+
+        return ends;
+    }
+
+    private static <State> End<State> generateEndObject(State pos, Map<State, State> pre, Map<State, Long> distances) {
+        List<State> path = new ArrayList<>();
+        State t = pos;
+        while (t != null) {
+            path.add(t);
+            t = pre.get(t);
+        }
+
+        return new End<>(pos, distances.get(pos), path.reversed());
+    }
 }

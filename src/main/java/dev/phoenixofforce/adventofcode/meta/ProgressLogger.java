@@ -2,16 +2,13 @@ package dev.phoenixofforce.adventofcode.meta;
 
 import lombok.extern.slf4j.Slf4j;
 
-import java.util.ArrayList;
-import java.util.List;
-
 @Slf4j
 public class ProgressLogger {
 
     private static long firstUpdate = 0;
 
     public static void log(long max, long current, Object value) {
-        if(firstUpdate == 0) firstUpdate = System.nanoTime();
+        if (firstUpdate == 0) firstUpdate = System.nanoTime();
         long delta = System.nanoTime() - firstUpdate;
         double speed = ((double) delta / current) * 0.000001;
 

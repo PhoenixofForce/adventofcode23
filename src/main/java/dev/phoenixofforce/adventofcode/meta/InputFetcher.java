@@ -2,6 +2,7 @@ package dev.phoenixofforce.adventofcode.meta;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -20,41 +21,41 @@ public class InputFetcher {
 
     public String getInputFromSite(int day, int year, boolean logFile) {
         log.info("Fetching Input from Site...");
-        if(sessionToken.isEmpty()) {
+        if (sessionToken.isEmpty()) {
             log.warn("Session token is empty");
             return "";
         } else {
             log.info("Found session token");
         }
 
-
         WebClient client = WebClient.builder()
-                .clientConnector(new JdkClientHttpConnector())
-                .build();
+            .clientConnector(new JdkClientHttpConnector())
+            .build();
         WebClient.ResponseSpec responseSpec = client.post()
-                .uri("https://adventofcode.com/" + year + "/day/" + day + "/input")
-                .header("User-Agent", "Private Tool from phoenixofforce@gmail.com")
-                .cookie("session", sessionToken)
-                .retrieve();
+            .uri("https://adventofcode.com/" + year + "/day/" + day + "/input")
+            .header("User-Agent", "Private Tool from phoenixofforce@gmail.com")
+            .cookie("session", sessionToken)
+            .retrieve();
 
         try {
             ResponseEntity<String> response = responseSpec
-                    .toEntity(String.class)
-                    .onErrorResume(e -> null)
-                    .block();
+                .toEntity(String.class)
+                .onErrorResume(e -> null)
+                .block();
 
-            if(response != null && response.getStatusCode().is2xxSuccessful()) {
-                if(logFile) log.info("Found input file: \r\n{}", response.getBody());
+            if (response != null && response.getStatusCode().is2xxSuccessful()) {
+                if (logFile) log.info("Found input file: \r\n{}", response.getBody());
                 return response.getBody();
             }
-        } catch(Exception ignored) { }
+        } catch (Exception ignored) {
+        }
         log.error("Failed to fetch input");
 
         return "";
     }
 
     public String postAnswer(int day, int year, int level, String answer) {
-        if(sessionToken.isEmpty()) {
+        if (sessionToken.isEmpty()) {
             log.warn("Session token is empty");
             return "";
         } else {
@@ -62,8 +63,8 @@ public class InputFetcher {
         }
 
         WebClient client = WebClient.builder()
-                .clientConnector(new JdkClientHttpConnector())
-                .build();
+            .clientConnector(new JdkClientHttpConnector())
+            .build();
         WebClient.ResponseSpec responseSpec = client.post()
             .uri("https://adventofcode.com/" + year + "/day/" + day + "/answer")
             .header("User-Agent", "Private Tool from phoenixofforce@gmail.com")
@@ -77,7 +78,7 @@ public class InputFetcher {
                 .toEntity(String.class)
                 .block();
 
-            if(response == null) {
+            if (response == null) {
                 return "";
             }
 
@@ -94,16 +95,15 @@ public class InputFetcher {
                 log.error("[{}] {}", response.getStatusCode(), response.getBody());
             }
 
-        } catch(WebClientResponseException e) {
+        } catch (WebClientResponseException e) {
             log.error("Failed to upload answer:");
             log.error("[{}] {}", e.getStatusCode(), e.getResponseBodyAsString());
-        } catch(Exception e) {
+        } catch (Exception e) {
             log.error("Failed to upload answer:");
             log.error(e.getMessage());
         }
 
         return "";
     }
-
 
 }

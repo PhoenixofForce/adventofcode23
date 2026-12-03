@@ -2,6 +2,7 @@ package dev.phoenixofforce.adventofcode.y2021.day04;
 
 import dev.phoenixofforce.adventofcode.meta.Puzzle;
 import dev.phoenixofforce.adventofcode.meta.PuzzleInput;
+
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
@@ -25,7 +26,8 @@ public class Day04_2021 implements Puzzle {
         List<Integer> randomNumbers = Arrays.stream(lines.get(0).split(",")).map(Integer::parseInt).toList();
         List<BingoBoard> boards = new ArrayList<>();
 
-        for (int i = 1; i < lines.size(); i++) boards.add(new BingoBoard(lines.get(i)));
+        for (int i = 1; i < lines.size(); i++)
+            boards.add(new BingoBoard(lines.get(i)));
 
         int winner = 0;
         for (int drawn : randomNumbers) {

@@ -11,6 +11,7 @@ public class Game {
     private String line;
 
     private int id;
+
     private final List<int[]> ballsDrawn = new ArrayList<>();
 
     public Game(String line) {
@@ -41,12 +42,12 @@ public class Game {
 
     public boolean isPossibleWithGivenAmount(int targetRed, int targetGreen, int targetBlue) {
         return ballsDrawn.stream().allMatch(
-            balls1 -> balls1[0] <= targetRed && balls1[1] <= targetGreen && balls1[2] <= targetBlue
-        );
+            balls1 -> balls1[0] <= targetRed && balls1[1] <= targetGreen && balls1[2] <= targetBlue);
     }
 
     public long getPower() {
-        return getMaximumRevealedCubesForIndex(0) * getMaximumRevealedCubesForIndex(1) * getMaximumRevealedCubesForIndex(2);
+        return getMaximumRevealedCubesForIndex(0) * getMaximumRevealedCubesForIndex(1)
+            * getMaximumRevealedCubesForIndex(2);
     }
 
     private long getMaximumRevealedCubesForIndex(int i) {

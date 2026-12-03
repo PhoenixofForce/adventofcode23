@@ -3,8 +3,7 @@ package dev.phoenixofforce.adventofcode.y2023.day03;
 import dev.phoenixofforce.adventofcode.meta.Puzzle;
 import dev.phoenixofforce.adventofcode.meta.PuzzleInput;
 import dev.phoenixofforce.adventofcode.solver.Position;
-import lombok.AllArgsConstructor;
-import lombok.Data;
+
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
@@ -21,27 +20,27 @@ public class Day03_2023 implements Puzzle {
     public Object solvePart1(PuzzleInput input) {
         int sum = 0;
 
-        for(int lineIndex = 0; lineIndex < input.getLines().size(); lineIndex++) {
+        for (int lineIndex = 0; lineIndex < input.getLines().size(); lineIndex++) {
             String line = input.getLines().get(lineIndex);
 
             int charIndex;
             String currentNumber = "";
-            for(charIndex = 0; charIndex < line.length(); charIndex++) {
+            for (charIndex = 0; charIndex < line.length(); charIndex++) {
                 char current = line.charAt(charIndex);
 
-                if(Character.isDigit(current)) currentNumber += current;
-                else if(!currentNumber.isEmpty()) {
+                if (Character.isDigit(current)) currentNumber += current;
+                else if (!currentNumber.isEmpty()) {
                     boolean isPartNumber = isPartNumberAndFindGears(input, lineIndex, charIndex, currentNumber);
-                    if(isPartNumber) {
+                    if (isPartNumber) {
                         sum += Integer.parseInt(currentNumber);
                     }
                     currentNumber = "";
                 }
             }
 
-            if(!currentNumber.isEmpty()) {
+            if (!currentNumber.isEmpty()) {
                 boolean isPartNumber = isPartNumberAndFindGears(input, lineIndex, charIndex, currentNumber);
-                if(isPartNumber) {
+                if (isPartNumber) {
                     sum += Integer.parseInt(currentNumber);
                 }
             }
@@ -62,17 +61,17 @@ public class Day03_2023 implements Puzzle {
         boolean isPartNumber = false;
         String line = input.getLines().get(lineIndex);
 
-        for(int dx = -currentNumber.length() - 1; dx <= 0; dx++) {
-            for(int dy = -1; dy <= 1; dy++) {
-                if(lineIndex + dy < 0 || lineIndex + dy >= input.getLines().size()) continue;
-                if(charIndex + dx < 0 || charIndex + dx >= line.length()) continue;
+        for (int dx = -currentNumber.length() - 1; dx <= 0; dx++) {
+            for (int dy = -1; dy <= 1; dy++) {
+                if (lineIndex + dy < 0 || lineIndex + dy >= input.getLines().size()) continue;
+                if (charIndex + dx < 0 || charIndex + dx >= line.length()) continue;
 
                 char toCheck = input.getLines().get(lineIndex + dy)
                     .charAt(charIndex + dx);
-                if(!Character.isDigit(toCheck) && toCheck != '.') isPartNumber = true;
-                if(toCheck == '*') {
+                if (!Character.isDigit(toCheck) && toCheck != '.') isPartNumber = true;
+                if (toCheck == '*') {
                     Position gear = new Position(charIndex + dx, lineIndex + dy);
-                    if(!gears.containsKey(gear)) gears.put(gear, new ArrayList<>());
+                    if (!gears.containsKey(gear)) gears.put(gear, new ArrayList<>());
                     gears.get(gear).add(Integer.parseInt(currentNumber));
                 }
             }

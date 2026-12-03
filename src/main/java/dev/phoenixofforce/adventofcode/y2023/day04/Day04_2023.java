@@ -2,6 +2,7 @@ package dev.phoenixofforce.adventofcode.y2023.day04;
 
 import dev.phoenixofforce.adventofcode.meta.Puzzle;
 import dev.phoenixofforce.adventofcode.meta.PuzzleInput;
+
 import org.springframework.stereotype.Component;
 
 import java.util.Arrays;
@@ -23,11 +24,11 @@ public class Day04_2023 implements Puzzle {
         long[] wins = new long[input.getLines().size()];
         Arrays.fill(wins, 1);
 
-        for(int i = 0; i < wins.length; i++) {
+        for (int i = 0; i < wins.length; i++) {
             long matchingNumbers = getMatchingNumberCount(input.getLines().get(i));
-            for(long reward = i + 1; reward <= i + matchingNumbers; reward++) {
-                if(reward < input.getLines().size()) {
-                    if(reward < wins.length)
+            for (long reward = i + 1; reward <= i + matchingNumbers; reward++) {
+                if (reward < input.getLines().size()) {
+                    if (reward < wins.length)
                         wins[(int) reward] += wins[i];
                 }
             }
@@ -38,7 +39,8 @@ public class Day04_2023 implements Puzzle {
 
     public long getMatchingNumberCount(String line) {
         String winningNumbersString = line.split(":")[1].trim().split("\\|")[0].trim().replaceAll(" +", " ");
-        String yourNumbersString = line.split("\\|")[1].trim().replaceAll(" +", " ");;
+        String yourNumbersString = line.split("\\|")[1].trim().replaceAll(" +", " ");
+        ;
 
         List<Integer> winningNumbers = Arrays.stream(winningNumbersString.split(" ")).map(Integer::parseInt).toList();
         List<Integer> yourNumbers = Arrays.stream(yourNumbersString.split(" ")).map(Integer::parseInt).toList();
@@ -49,7 +51,7 @@ public class Day04_2023 implements Puzzle {
     }
 
     public long getPoints(long matchingCount) {
-        return matchingCount == 0? 0: (long) Math.pow(2, matchingCount - 1);
+        return matchingCount == 0 ? 0 : (long) Math.pow(2, matchingCount - 1);
     }
 
 }

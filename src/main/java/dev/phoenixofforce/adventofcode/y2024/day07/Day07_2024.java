@@ -1,8 +1,9 @@
 package dev.phoenixofforce.adventofcode.y2024.day07;
 
-import org.springframework.stereotype.Component;
 import dev.phoenixofforce.adventofcode.meta.Puzzle;
 import dev.phoenixofforce.adventofcode.meta.PuzzleInput;
+
+import org.springframework.stereotype.Component;
 
 import java.util.*;
 
@@ -13,13 +14,13 @@ public class Day07_2024 implements Puzzle {
     public Object solvePart1(PuzzleInput input) {
         long out = 0;
 
-        for(String s: input.getLines()) {
+        for (String s : input.getLines()) {
             long result = Long.parseLong(s.split(":")[0].trim());
             List<Long> numbers = Arrays.stream(s.split(":")[1].trim().split(" "))
                 .map(e -> Long.parseLong(e.trim()))
                 .toList();
 
-            if(isPossible(result, numbers, false)) {
+            if (isPossible(result, numbers, false)) {
                 out += result;
             }
         }
@@ -31,13 +32,13 @@ public class Day07_2024 implements Puzzle {
     public Object solvePart2(PuzzleInput input) {
         long out = 0;
 
-        for(String s: input.getLines()) {
+        for (String s : input.getLines()) {
             long result = Long.parseLong(s.split(":")[0].trim());
             List<Long> numbers = Arrays.stream(s.split(":")[1].trim().split(" "))
                 .map(e -> Long.parseLong(e.trim()))
                 .toList();
 
-            if(isPossible(result, numbers, true)) {
+            if (isPossible(result, numbers, true)) {
                 out += result;
             }
         }
@@ -46,8 +47,8 @@ public class Day07_2024 implements Puzzle {
     }
 
     private boolean isPossible(long result, List<Long> numbers, boolean part2) {
-        if(numbers.size() == 1) return result == numbers.getFirst();
-        if(numbers.getFirst() > result) return false;
+        if (numbers.size() == 1) return result == numbers.getFirst();
+        if (numbers.getFirst() > result) return false;
         List<Long> copy = new ArrayList<>(numbers);
 
         long first = copy.removeFirst();
@@ -57,21 +58,21 @@ public class Day07_2024 implements Puzzle {
         copy.add(0, sum);
         boolean sumFulfills = isPossible(result, copy, part2);
         copy.removeFirst();
-        if(sumFulfills) return true;
+        if (sumFulfills) return true;
 
         long product = first * second;
         copy.add(0, product);
         boolean productFulfills = isPossible(result, copy, part2);
         copy.removeFirst();
-        if(productFulfills) return true;
+        if (productFulfills) return true;
 
-        if(!part2) return false;
+        if (!part2) return false;
 
         long concat = Long.parseLong(first + "" + second);
         copy.add(0, concat);
         boolean concatFulfills = isPossible(result, copy, part2);
         copy.removeFirst();
-        if(concatFulfills) return true;
+        if (concatFulfills) return true;
 
         return false;
     }

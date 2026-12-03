@@ -1,9 +1,11 @@
 package dev.phoenixofforce.adventofcode.y2025.day06;
 
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Component;
 import dev.phoenixofforce.adventofcode.meta.Puzzle;
 import dev.phoenixofforce.adventofcode.meta.PuzzleInput;
+
+import lombok.extern.slf4j.Slf4j;
+
+import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -15,9 +17,9 @@ public class Day06_2025 implements Puzzle {
     @Override
     public Object solvePart1(PuzzleInput input) {
         long out = 0;
-        for(int col = 0; col < input.getLines().getFirst().trim().split("\\s+").length; col++) {
+        for (int col = 0; col < input.getLines().getFirst().trim().split("\\s+").length; col++) {
             List<Long> numbers = new ArrayList<>();
-            for(int row = 0; row < input.height() - 1; row++) {
+            for (int row = 0; row < input.height() - 1; row++) {
                 String part = input.getLines().get(row).trim().split("\\s+")[col];
                 numbers.add(Long.parseLong(part));
             }
@@ -31,15 +33,15 @@ public class Day06_2025 implements Puzzle {
     @Override
     public Object solvePart2(PuzzleInput input) {
         List<String> columns = new ArrayList<>();
-        for(int col = 0; col < input.width(); col++) {
+        for (int col = 0; col < input.width(); col++) {
             String column = "";
-            for(int row = 0; row < input.height(); row++) {
+            for (int row = 0; row < input.height(); row++) {
                 column += input.getLines().get(row).charAt(col);
             }
-            if(column.contains("*")) {
+            if (column.contains("*")) {
                 columns.add("*");
                 columns.add(column.replace("*", "").trim());
-            } else if(column.contains("+")) {
+            } else if (column.contains("+")) {
                 columns.add("+");
                 columns.add(column.replace("+", "").trim());
             } else {
@@ -54,7 +56,7 @@ public class Day06_2025 implements Puzzle {
         char operator = '*';
         long currentValue = 0;
         String debugOperation = "";
-        for(String column: columns) {
+        for (String column : columns) {
             switch (column) {
                 case "*", "+" -> {
                     operator = column.charAt(0);

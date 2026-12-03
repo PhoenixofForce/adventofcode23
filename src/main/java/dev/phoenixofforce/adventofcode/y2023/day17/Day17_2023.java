@@ -1,25 +1,32 @@
 package dev.phoenixofforce.adventofcode.y2023.day17;
 
-import dev.phoenixofforce.adventofcode.solver.Direction;
 import dev.phoenixofforce.adventofcode.meta.Puzzle;
 import dev.phoenixofforce.adventofcode.meta.PuzzleInput;
 import dev.phoenixofforce.adventofcode.solver.Dijkstra;
+import dev.phoenixofforce.adventofcode.solver.Direction;
+
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+
 import org.springframework.stereotype.Component;
 
 import java.util.*;
+
 @Component
 public class Day17_2023 implements Puzzle {
 
     private static boolean part2 = false;
 
-    @Data @EqualsAndHashCode @AllArgsConstructor
+    @Data
+    @EqualsAndHashCode
+    @AllArgsConstructor
     private static class State {
+
         private long x, y;
 
         private int movesInSameDirection = 0;
+
         private int direction = 0;
     }
 
@@ -31,7 +38,9 @@ public class Day17_2023 implements Puzzle {
             .from(start)
             .to(s -> s.y == input.getLines().size() - 1 && s.x == input.getLines().get(0).length() - 1)
             .generateNextSteps(s -> getPaths(s, input.getLines().get(0).length(), input.getLines().size()))
-            .withAccumulator((state, score) -> score + Integer.parseInt(input.getLines().get((int) state.y).charAt((int) state.x)+ ""))
+            .withAccumulator(
+                (state, score) -> score
+                    + Integer.parseInt(input.getLines().get((int) state.y).charAt((int) state.x) + ""))
             .getFirst().getDistance();
     }
 
@@ -42,33 +51,32 @@ public class Day17_2023 implements Puzzle {
     }
 
     private List<State> getPaths(State in, int maxX, int maxY) {
-        if(in.direction == -1) {
+        if (in.direction == -1) {
             return List.of(
                 new State(1, 0, 1, Direction.EAST.ordinal()),
-                new State(0, 1, 1, Direction.SOUTH.ordinal())
-            );
+                new State(0, 1, 1, Direction.SOUTH.ordinal()));
         }
 
         List<State> out = new ArrayList<>();
         Direction currentDirection = Direction.values()[in.getDirection()];
 
-        if(in.movesInSameDirection < (part2? 10: 3)) {
-            out.add(new State(
-                in.x + currentDirection.getDx(),
-                in.y + currentDirection.getDy(),
-                in.movesInSameDirection + 1,
-                in.direction
-            ));
+        if (in.movesInSameDirection < (part2 ? 10 : 3)) {
+            out.add(
+                new State(
+                    in.x + currentDirection.getDx(),
+                    in.y + currentDirection.getDy(),
+                    in.movesInSameDirection + 1,
+                    in.direction));
         }
 
-        if(!part2 || in.movesInSameDirection >= 4) {
-            for(Direction adjacentDirection: currentDirection.adjacent()) {
-                out.add(new State(
-                    in.x + adjacentDirection.getDx(),
-                    in.y + adjacentDirection.getDy(),
-                    1,
-                    adjacentDirection.ordinal()
-                ));
+        if (!part2 || in.movesInSameDirection >= 4) {
+            for (Direction adjacentDirection : currentDirection.adjacent()) {
+                out.add(
+                    new State(
+                        in.x + adjacentDirection.getDx(),
+                        in.y + adjacentDirection.getDy(),
+                        1,
+                        adjacentDirection.ordinal()));
             }
         }
 

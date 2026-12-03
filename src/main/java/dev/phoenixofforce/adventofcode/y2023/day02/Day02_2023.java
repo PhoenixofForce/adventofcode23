@@ -2,6 +2,7 @@ package dev.phoenixofforce.adventofcode.y2023.day02;
 
 import dev.phoenixofforce.adventofcode.meta.Puzzle;
 import dev.phoenixofforce.adventofcode.meta.PuzzleInput;
+
 import org.springframework.stereotype.Component;
 
 @Component

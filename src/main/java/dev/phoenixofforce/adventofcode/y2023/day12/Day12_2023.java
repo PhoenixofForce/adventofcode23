@@ -2,9 +2,11 @@ package dev.phoenixofforce.adventofcode.y2023.day12;
 
 import dev.phoenixofforce.adventofcode.meta.Puzzle;
 import dev.phoenixofforce.adventofcode.meta.PuzzleInput;
+
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+
 import org.springframework.stereotype.Component;
 
 import java.util.*;
@@ -12,10 +14,13 @@ import java.util.*;
 @Component
 public class Day12_2023 implements Puzzle {
 
-
-    @Data @EqualsAndHashCode @AllArgsConstructor
+    @Data
+    @EqualsAndHashCode
+    @AllArgsConstructor
     private static class Result {
+
         private String currentLine;
+
         private List<Integer> validation;
     }
 
@@ -56,26 +61,27 @@ public class Day12_2023 implements Puzzle {
     }
 
     private long getCount(String line, List<Integer> validation) {
-        if(cache.containsKey(new Result(line, validation))) {
+        if (cache.containsKey(new Result(line, validation))) {
             return cache.get(new Result(line, validation));
         }
 
-        if(line.isEmpty()) return validation.isEmpty()? 1: 0;
-        if(line.charAt(0) == '.') return getCount(line.substring(1), validation);
-        if(line.charAt(0) == '?') return getCount('.' + line.substring(1), validation) + getCount('#' + line.substring(1), validation);
-        if(validation.isEmpty()) return 0;
+        if (line.isEmpty()) return validation.isEmpty() ? 1 : 0;
+        if (line.charAt(0) == '.') return getCount(line.substring(1), validation);
+        if (line.charAt(0) == '?')
+            return getCount('.' + line.substring(1), validation) + getCount('#' + line.substring(1), validation);
+        if (validation.isEmpty()) return 0;
 
         int groupSize = validation.get(0);
-        if(groupSize > line.length() || !line.substring(0, groupSize).chars().allMatch(c -> c == '#' || c == '?')) {
+        if (groupSize > line.length() || !line.substring(0, groupSize).chars().allMatch(c -> c == '#' || c == '?')) {
             return 0;
         }
 
         long out = 0;
-        if(groupSize == line.length()) {
-            if(validation.size() == 1) out = 1;
-        } else if(line.charAt(groupSize) == '.') {
+        if (groupSize == line.length()) {
+            if (validation.size() == 1) out = 1;
+        } else if (line.charAt(groupSize) == '.') {
             out = getCount(line.substring(groupSize + 1), validation.subList(1, validation.size()));
-        }else if(line.charAt(groupSize) == '?') {
+        } else if (line.charAt(groupSize) == '?') {
             out = getCount(line.substring(groupSize + 1), validation.subList(1, validation.size()));
         }
 

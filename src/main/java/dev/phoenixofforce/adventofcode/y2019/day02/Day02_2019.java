@@ -2,6 +2,7 @@ package dev.phoenixofforce.adventofcode.y2019.day02;
 
 import dev.phoenixofforce.adventofcode.meta.Puzzle;
 import dev.phoenixofforce.adventofcode.meta.PuzzleInput;
+
 import org.springframework.stereotype.Component;
 
 import java.util.Arrays;
@@ -17,9 +18,9 @@ public class Day02_2019 implements Puzzle {
     @Override
     public Object solvePart2(PuzzleInput input) {
         int target = 19690720;
-        for(int n = 0; n <= 99; n++) {
-            for(int v = 0; v <= 99; v++) {
-                if(run(input, n, v) == target) {
+        for (int n = 0; n <= 99; n++) {
+            for (int v = 0; v <= 99; v++) {
+                if (run(input, n, v) == target) {
                     return 100 * n + v;
                 }
             }
@@ -38,7 +39,7 @@ public class Day02_2019 implements Puzzle {
 
         int index = 0;
 
-        while(code[index] != 99) {
+        while (code[index] != 99) {
             int op = code[index];
             int pos1 = code[index + 1];
             int pos2 = code[index + 2];
