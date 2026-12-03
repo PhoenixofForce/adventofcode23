@@ -12,15 +12,29 @@ public class CodeGenerator {
     @Value("${aoc.basePath}")
     private String basePath;
 
+    @Value("${aoc.testPath}")
+    private String testPath;
+
+    @Value("${aoc.testCasePath}")
+    private String testCasePath;
+
     public void generateDay(int day, int year) {
+        String dayStr = (day < 10? "0": "") + day;
+        copy(day, year, "classpath:Template.java", basePath + getFolderForDay(day, year) + "/Day" + dayStr + "_" + year + ".java");
+        copy(day, year, "classpath:TemplateTest.java", testPath + getFolderForDay(day, year) + "/Day" + dayStr + "_" + year + "Test.java");
+        copy(day, year, "classpath:testCaseTemplate", testCasePath + getFolderForDay(day, year) + "/part1_1");
+        copy(day, year, "classpath:testCaseTemplate", testCasePath + getFolderForDay(day, year) + "/part2_1");
+    }
+
+    private void copy(int day, int year, String templateSource, String templateTarget) {
         try {
             String dayStr = (day < 10? "0": "") + day;
 
-            File template = ResourceUtils.getFile("classpath:Template.java");
-            File writeTo = new File(basePath + getPackageSuffixForDay(day, year).replace(".", "/") + "/Day" + dayStr + "_" + year + ".java");
+            File template = ResourceUtils.getFile(templateSource);
+            File writeTo = new File(templateTarget);
+            if(writeTo.exists()) return;
 
             writeTo.getParentFile().mkdirs();
-            writeTo.createNewFile();
 
             BufferedReader reader = new BufferedReader(new FileReader(template));
             BufferedWriter writer = new BufferedWriter(new FileWriter(writeTo));
@@ -30,32 +44,26 @@ public class CodeGenerator {
             while(line != null) {
                 writer.write(
                         line.replace("{{package}}", getPackageSuffixForDay(day, year))
+                                .replace("{{year}}", year + "")
+                                .replace("{{day_simple}}", day + "")
                                 .replace("{{day}}", dayStr + "_" + year) + "\r\n"
                 );
                 line = reader.readLine();
             }
 
-            //TODO: git add writeTo.path
-            boolean isWindows = System.getProperty("os.name")
-                .toLowerCase().startsWith("windows");
-            String gitAdd = "git add " + writeTo.getPath();
-
-            if (isWindows) {
-                Runtime.getRuntime()
-                    .exec("cmd.exe /c " + gitAdd);
-            } else {
-                Runtime.getRuntime()
-                    .exec("/bin/sh -c  " + gitAdd);
-            }
-
             reader.close();
             writer.close();
+            new ProcessBuilder("git", "add", writeTo.getPath()).start();
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
     }
 
-    public String getPackageSuffixForDay(int day, int year) {
+    public static String getFolderForDay(int day, int year) {
+        return getPackageSuffixForDay(day, year).replace(".", "/");
+    }
+
+    public static String getPackageSuffixForDay(int day, int year) {
         String dayString = (day < 10? "0": "") + day;
         return String.format("y%s.day%s", year, dayString);
     }

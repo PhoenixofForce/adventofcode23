@@ -1,6 +1,6 @@
 package dev.phoenixofforce.adventofcode;
 
-import dev.phoenixofforce.adventofcode.meta.FileUtils;
+import dev.phoenixofforce.adventofcode.meta.CodeGenerator;
 import dev.phoenixofforce.adventofcode.meta.Puzzle;
 import dev.phoenixofforce.adventofcode.meta.PuzzleInput;
 import org.junit.jupiter.api.DynamicTest;
@@ -16,30 +16,36 @@ import java.util.List;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 public class DayTester {
 
     public static Stream<DynamicTest> testDay(Puzzle solver, int year, int day, int part) throws IOException {
         File testCaseFolder = null;
         try {
-            testCaseFolder = ResourceUtils.getFile("classpath:" + FileUtils.getFileName(day, year));
+            testCaseFolder = ResourceUtils.getFile("classpath:y" + CodeGenerator.getFolderForDay(day, year));
         } catch (FileNotFoundException _) { }
         if(testCaseFolder == null || !testCaseFolder.isDirectory()) return Stream.of();
 
-       return Files.list(testCaseFolder.toPath())
-               .filter(f -> f.getFileName().toString().startsWith("part" + part + "_"))
-               .sorted(Comparator.comparing(Path::toString))
-               .map(testCase -> DynamicTest.dynamicTest(testCase.getFileName().toString(), () -> {
-                   List<String> lines = Files.readAllLines(testCase);
-                   if(lines.isEmpty()) return;
+       List<Path> testCases = List.of();
+       try (Stream<Path> files = Files.list(testCaseFolder.toPath())) {
+           testCases = files.filter(f -> f.getFileName().toString().startsWith("part" + part + "_"))
+                   .sorted()
+                   .toList();
+       }
 
-                   String expected = lines.getFirst();
-                   PuzzleInput input = new PuzzleInput(lines.stream().skip(1).toList());
-                   String result;
-                   if(part == 1 )result = solver.solvePart1(input).toString();
-                   else result = solver.solvePart2(input).toString();
-                   assertEquals(expected, result);
-               }));
+       return testCases.stream()
+                .map(testCase -> DynamicTest.dynamicTest(testCase.getFileName().toString(), () -> {
+                    List<String> lines = Files.readAllLines(testCase);
+                    assertFalse(lines.isEmpty() || lines.getFirst().isBlank(), "Empty example");
+
+                    String expected = lines.getFirst();
+                    PuzzleInput input = new PuzzleInput(lines.stream().skip(1).toList());
+                    String result;
+                    if(part == 1 )result = solver.solvePart1(input).toString();
+                    else result = solver.solvePart2(input).toString();
+                    assertEquals(expected, result);
+                }));
     }
 
 }

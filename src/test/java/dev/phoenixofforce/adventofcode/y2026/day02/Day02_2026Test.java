@@ -2,13 +2,12 @@ package dev.phoenixofforce.adventofcode.y2026.day02;
 
 import dev.phoenixofforce.adventofcode.DayTester;
 import org.junit.jupiter.api.DynamicTest;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestFactory;
 
 import java.io.IOException;
 import java.util.stream.Stream;
 
-public class Day02Test {
+public class Day02_2026Test {
 
     private final Day02_2026 solver = new Day02_2026();
 

@@ -50,8 +50,8 @@ public class AdventofcodeApplication {
 
 		LocalDate today = LocalDate.now();
 
-		int day = 0;
-		int year = 0;
+		int day = 4;
+		int year = 2026;
 
 		if(today.getMonthValue() == 12 && (day <= 0 || day >= 26 || year < 2015)) {
 			day = today.getDayOfMonth();
@@ -153,13 +153,14 @@ public class AdventofcodeApplication {
 				.filter(p -> p.getClass().getPackageName().endsWith(packageSuffix))
 				.findFirst();
 
-		if(optionalPuzzle.isEmpty()) {
-			if(!generate) {
-				return null;
-			}
-
-			log.error("No puzzle solver found in {}, generating template", packageSuffix);
+		if(generate) {
 			generator.generateDay(day, year);
+		}
+
+		if(optionalPuzzle.isEmpty()) {
+			if(generate) {
+				log.error("No puzzle solver found in {}, generating template", packageSuffix);
+			}
 			return null;
 		}
 
