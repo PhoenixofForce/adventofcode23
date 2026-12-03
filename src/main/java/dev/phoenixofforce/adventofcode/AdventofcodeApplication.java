@@ -50,8 +50,8 @@ public class AdventofcodeApplication {
 
 		LocalDate today = LocalDate.now();
 
-		int day = 4;
-		int year = 2026;
+		int day = 0;
+		int year = 0;
 
 		if(today.getMonthValue() == 12 && (day <= 0 || day >= 26 || year < 2015)) {
 			day = today.getDayOfMonth();
