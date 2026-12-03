@@ -4,7 +4,6 @@ import dev.phoenixofforce.adventofcode.meta.*;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.builder.SpringApplicationBuilder;
@@ -27,16 +26,9 @@ public class AdventofcodeApplication {
 				.run(args);
 	}
 
-	@Autowired
 	private final ApplicationContext context;
-
-	@Autowired
 	private final List<Puzzle> puzzles;
-
-	@Autowired
 	private final InputFetcher fetcher;
-
-	@Autowired
 	private final CodeGenerator generator;
 
 	@Value("${skipAutoRun:false}")
