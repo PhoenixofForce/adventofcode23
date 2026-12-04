@@ -24,7 +24,7 @@ public class DayTester {
     public static Stream<DynamicTest> testDay(Puzzle solver, int year, int day, int part) throws IOException {
         File testCaseFolder = null;
         try {
-            testCaseFolder = ResourceUtils.getFile("classpath:y" + CodeGenerator.getFolderForDay(day, year));
+            testCaseFolder = ResourceUtils.getFile("classpath:" + CodeGenerator.getFolderForDay(day, year));
         } catch (FileNotFoundException _) {
         }
         if (testCaseFolder == null || !testCaseFolder.isDirectory()) return Stream.of();
@@ -37,17 +37,20 @@ public class DayTester {
         }
 
         return testCases.stream()
-            .map(testCase -> DynamicTest.dynamicTest(testCase.getFileName().toString(), () -> {
-                List<String> lines = Files.readAllLines(testCase);
-                assertFalse(lines.isEmpty() || lines.getFirst().isBlank(), "Empty example");
+            .map(
+                testCase -> DynamicTest.dynamicTest(
+                    testCase.getFileName().toString(),
+                    () -> {
+                        List<String> lines = Files.readAllLines(testCase);
+                        assertFalse(lines.isEmpty() || lines.getFirst().isBlank(), "Empty example");
 
-                String expected = lines.getFirst();
-                PuzzleInput input = new PuzzleInput(lines.stream().skip(1).toList());
-                String result;
-                if (part == 1) result = solver.solvePart1(input).toString();
-                else result = solver.solvePart2(input).toString();
-                assertEquals(expected, result);
-            }));
+                        String expected = lines.getFirst();
+                        PuzzleInput input = new PuzzleInput(lines.stream().skip(1).toList());
+                        String result;
+                        if (part == 1) result = solver.solvePart1(input).toString();
+                        else result = solver.solvePart2(input).toString();
+                        assertEquals(expected, result);
+                    }));
     }
 
 }
