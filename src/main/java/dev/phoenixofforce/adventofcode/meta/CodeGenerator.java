@@ -9,22 +9,25 @@ import java.io.*;
 @Component
 public class CodeGenerator {
 
-    @Value("${aoc.basePath}")
-    private String basePath;
+    @Value("${aoc.intellij}")
+    private String pathToIntellij;
 
-    @Value("${aoc.testPath}")
-    private String testPath;
-
-    @Value("${aoc.testCasePath}")
-    private String testCasePath;
+    @Value("${useIntellij:false}")
+    private boolean openIntellij;
 
     public void generateDay(int day, int year) {
+        String basePath = "src/main/java/dev/phoenixofforce/adventofcode/";
+        String testPath = "src/test/java/dev/phoenixofforce/adventofcode/";
+        String testCasePath = "src/test/resources/";
+
         String dayStr = (day < 10 ? "0" : "") + day;
+        String targetForSolver = basePath + getFolderForDay(day, year) + "/Day" + dayStr + "_" + year + ".java";
+
         copy(
             day,
             year,
             "classpath:Template.java",
-            basePath + getFolderForDay(day, year) + "/Day" + dayStr + "_" + year + ".java");
+            targetForSolver);
         copy(
             day,
             year,
@@ -32,6 +35,7 @@ public class CodeGenerator {
             testPath + getFolderForDay(day, year) + "/Day" + dayStr + "_" + year + "Test.java");
         copy(day, year, "classpath:testCaseTemplate", testCasePath + getFolderForDay(day, year) + "/part1_1");
         copy(day, year, "classpath:testCaseTemplate", testCasePath + getFolderForDay(day, year) + "/part2_1");
+        openFile(new File(targetForSolver));
     }
 
     private void copy(int day, int year, String templateSource, String templateTarget) {
@@ -61,6 +65,18 @@ public class CodeGenerator {
             reader.close();
             writer.close();
             new ProcessBuilder("git", "add", writeTo.getPath()).start();
+
+            openFile(writeTo);
+            Thread.sleep(100);
+        } catch (IOException | InterruptedException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    private void openFile(File file) {
+        if (!openIntellij || pathToIntellij == null || pathToIntellij.isBlank()) return;
+        try {
+            new ProcessBuilder(pathToIntellij, file.getAbsolutePath()).start();
         } catch (IOException e) {
             throw new RuntimeException(e);
         }

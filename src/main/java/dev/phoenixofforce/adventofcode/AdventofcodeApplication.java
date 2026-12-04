@@ -40,6 +40,12 @@ public class AdventofcodeApplication {
     @Value("${skipAutoRun:false}")
     private boolean skipAutoRun;
 
+    @Value("${day:0}")
+    private int day;
+
+    @Value("${year:0}")
+    private int year;
+
     @PostConstruct
     public void run() {
         if (skipAutoRun) {
@@ -47,17 +53,25 @@ public class AdventofcodeApplication {
         }
 
         LocalDate today = LocalDate.now();
-
-        int day = 0;
-        int year = 0;
-
         if (today.getMonthValue() == 12 && (day <= 0 || day >= 26 || year < 2015)) {
             day = today.getDayOfMonth();
             year = today.getYear();
         }
 
-        if (day <= 0 || day >= 26 || year < 2015) return;
-        solveSingleDay(day, year);
+        if (day < 0 || day >= 26 || year < 2015) {
+            log.error("Invalid date provided");
+            return;
+        }
+        if (year >= 2025 && day > 12) {
+            log.error("Invalid date provided");
+            return;
+        }
+
+        if (day == 0) {
+            solveYear(year);
+        } else {
+            solveSingleDay(day, year);
+        }
 
         ((ConfigurableApplicationContext) context).close();
         System.exit(0);
@@ -199,6 +213,7 @@ public class AdventofcodeApplication {
 
     private record DaysSolution(String part1Solution, double part1Duration,
         String part2Solution, double part2Duration) {
+
     }
 
 }

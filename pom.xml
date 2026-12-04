@@ -14,7 +14,7 @@
     <name>adventofcode</name>
     <description>My overengineered adventofcode project</description>
     <properties>
-        <java.version>27</java.version>
+        <java.version>25</java.version>
     </properties>
     <dependencies>
         <dependency>
