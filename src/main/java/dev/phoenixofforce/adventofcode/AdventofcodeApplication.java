@@ -53,7 +53,7 @@ public class AdventofcodeApplication {
         }
 
         LocalDate today = LocalDate.now();
-        if (today.getMonthValue() == 12 && (day <= 0 || day >= 26 || year < 2015)) {
+        if (today.getMonthValue() == 12 && (day < 0 || day >= 26 || year < 2015)) {
             day = today.getDayOfMonth();
             year = today.getYear();
         }
