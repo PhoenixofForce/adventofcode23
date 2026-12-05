@@ -18,36 +18,15 @@ public class Day05_2026 implements Puzzle {
 
     @Override
     public Object solvePart1(PuzzleInput input) {
-        List<String> buttons = Arrays.stream(input.getFile().split(" ")).toList();
-
-        Set<String> allStates = new HashSet<>();
-        Set<String> lastStates = new HashSet<>();
-
-        lastStates.add("0");
-
-        for (int presses = 0; presses < 3; presses++) {
-            Set<String> pressedStates = new HashSet<>();
-            for (String state : lastStates) {
-                if (allStates.contains(state)) continue;
-                for (String button : buttons) {
-                    String newState = modify(state, button);
-                    pressedStates.add(newState);
-                    log.info("{} + {} = {}", state, button, newState);
-                }
-            }
-            allStates.addAll(lastStates);
-            lastStates.clear();
-            lastStates.addAll(pressedStates);
-        }
-        allStates.addAll(lastStates);
-
-        return allStates.stream()
-            .mapToLong(Long::parseLong)
-            .sum();
+        return solve(input, 3);
     }
 
     @Override
     public Object solvePart2(PuzzleInput input) {
+        return solve(input, Integer.MAX_VALUE);
+    }
+
+    private long solve(PuzzleInput input, int maxPresses) {
         List<String> buttons = Arrays.stream(input.getFile().split(" ")).toList();
 
         Set<String> allStates = new HashSet<>();
@@ -55,7 +34,7 @@ public class Day05_2026 implements Puzzle {
 
         lastStates.add("0");
 
-        while (!lastStates.isEmpty()) {
+        while (!lastStates.isEmpty() && maxPresses >= 0) {
             Set<String> pressedStates = new HashSet<>();
             for (String state : lastStates) {
                 if (allStates.contains(state)) continue;
@@ -63,12 +42,13 @@ public class Day05_2026 implements Puzzle {
                     String newState = modify(state, button);
                     if (newState.length() > 4) continue;
                     pressedStates.add(newState);
-                    log.info("{} + {} = {}", state, button, newState);
+                    log.debug("{} + {} = {}", state, button, newState);
                 }
             }
             allStates.addAll(lastStates);
             lastStates.clear();
             lastStates.addAll(pressedStates);
+            maxPresses--;
         }
 
         return allStates.stream()
