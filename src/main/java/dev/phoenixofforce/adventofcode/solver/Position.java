@@ -48,7 +48,7 @@ public class Position implements Comparable<Position> {
         return new Position(x, y, z);
     }
 
-    public double distance2hd(Position p) {
+    public double distance2d(Position p) {
         return Math.sqrt(Math.pow(x - p.x, 2) + Math.pow(y - p.y, 2));
     }
 
