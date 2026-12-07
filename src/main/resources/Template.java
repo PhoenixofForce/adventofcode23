@@ -9,6 +9,10 @@ import dev.phoenixofforce.adventofcode.meta.PuzzleInput;
 @Component
 public class Day{{day}} implements Puzzle {
 
+    static void main() {
+        AdventofcodeApplication.run({{day_simple}}, {{year}});
+    }
+
     @Override
     public Object solvePart1(PuzzleInput input) {
         return "";

@@ -46,6 +46,12 @@ public class AdventofcodeApplication {
     @Value("${year:0}")
     private int year;
 
+    public static void run(int day, int year) {
+        new SpringApplicationBuilder(AdventofcodeApplication.class)
+            .headless(false)
+            .run("--day=" + day, "--year=" + year);
+    }
+
     @PostConstruct
     public void run() {
         if (skipAutoRun) {
