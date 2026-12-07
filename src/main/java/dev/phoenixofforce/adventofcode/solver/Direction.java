@@ -5,26 +5,30 @@ import java.util.List;
 
 public enum Direction {
 
-    EAST(new int[] { 1, 0 }), SOUTH(new int[] { 0, 1 }), WEST(new int[] { -1, 0 }), NORTH(new int[] { 0, -1 });
+    EAST(1, 0), SOUTH(0, 1), WEST(-1, 0), NORTH(0, -1);
 
-    private final int[] dir;
+    private final Vec3L vec;
 
-    Direction(int[] dir) {
-        this.dir = dir;
+    Direction(long dx, long dy) {
+        this.vec = new Vec3L(dx, dy);
     }
 
     public int getDx() {
-        return dir[0];
+        return (int) vec.x;
     }
 
     public int getDy() {
-        return dir[1];
+        return (int) vec.y;
+    }
+
+    public Vec3L vec() {
+        return vec;
     }
 
     public Direction prev() {
         Direction[] vals = values();
         int pos = this.ordinal() - 1;
-        if (pos > 0) pos += vals.length;
+        if (pos < 0) pos += vals.length;
         return vals[pos];
     }
 
@@ -47,11 +51,6 @@ public enum Direction {
 
     public Direction counterclockwise() {
         return next().next().next();
-    }
-
-    public interface CoordinateParser<T> {
-
-        T parse(int x, int y);
     }
 
     public static Direction getDirection4(char in) {
@@ -112,47 +111,14 @@ public enum Direction {
         };
     }
 
-    public static List<int[]> getNeighbors4(int x, int y) {
-        return getNeighbors4((a, b) -> new int[] { a, b }, x, y);
+    public static List<Vec3L> getNeighbors4(long x, long y) {
+        return getNeighbors4(new Vec3L(x, y));
     }
 
-    public static <T> List<T> getNeighbors4(CoordinateParser<T> parser, int x, int y) {
-        List<T> out = new ArrayList<>();
+    public static List<Vec3L> getNeighbors4(Vec3L v) {
+        List<Vec3L> out = new ArrayList<>();
         for (Direction d : Direction.values()) {
-            out.add(parser.parse(x + d.dir[0], y + d.dir[1]));
-        }
-        return out;
-    }
-
-    public static List<int[]> getNeighbors4(int x, int y, int minX, int maxX, int minY, int maxY, boolean turnAround) {
-        return getNeighbors4((a, b) -> new int[] { a, b }, x, y, minX, maxX, minY, maxY, turnAround);
-    }
-
-    public static <T> List<T> getNeighbors4(CoordinateParser<T> parser, int x, int y, int minX, int maxX, int minY,
-        int maxY, boolean turnAround) {
-        int xWidth = Math.abs(maxX - minX);
-        int yWidth = Math.abs(maxY - minY);
-
-        List<T> out = new ArrayList<>();
-        for (Direction d : Direction.values()) {
-            int nx = x + d.dir[0];
-            int ny = y + d.dir[1];
-
-            if (minX <= nx && nx < maxX && minY <= ny && ny < maxY) {
-                out.add(parser.parse(nx, ny));
-            } else if (turnAround) {
-                while (nx < minX)
-                    nx += xWidth;
-                while (nx >= maxX)
-                    nx -= xWidth;
-
-                while (ny < minY)
-                    ny += yWidth;
-                while (ny >= maxY)
-                    ny -= yWidth;
-
-                out.add(parser.parse(nx, ny));
-            }
+            out.add(v.add(d));
         }
         return out;
     }

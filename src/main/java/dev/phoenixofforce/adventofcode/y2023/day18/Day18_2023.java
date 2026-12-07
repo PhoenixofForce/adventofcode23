@@ -3,7 +3,7 @@ package dev.phoenixofforce.adventofcode.y2023.day18;
 import dev.phoenixofforce.adventofcode.meta.Puzzle;
 import dev.phoenixofforce.adventofcode.meta.PuzzleInput;
 import dev.phoenixofforce.adventofcode.solver.Direction;
-import dev.phoenixofforce.adventofcode.solver.Position;
+import dev.phoenixofforce.adventofcode.solver.Vec3L;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -22,39 +22,24 @@ public class Day18_2023 implements Puzzle {
     @EqualsAndHashCode
     private static class Edge {
 
-        private Position from;
+        private Vec3L from;
 
-        private Position to;
-
-        private boolean contains(Position p) {
-            return getMinY() <= p.getY() && p.getY() <= getMaxY() &&
-                getMinX() <= p.getX() && p.getX() <= getMaxX();
-        }
+        private Vec3L to;
 
         private long getMinY() {
-            return Math.min(from.getY(), to.getY());
+            return Math.min(from.y, to.y);
         }
 
         private long getMaxY() {
-            return Math.max(from.getY(), to.getY());
+            return Math.max(from.y, to.y);
         }
 
         private long getMinX() {
-            return Math.min(from.getX(), to.getX());
+            return Math.min(from.x, to.x);
         }
 
         private long getMaxX() {
-            return Math.max(from.getX(), to.getX());
-        }
-
-        private long getMinX(long y) {
-            if (getMinY() <= y && y <= getMaxY()) return getMinX();
-            return Long.MAX_VALUE;
-        }
-
-        private long getMaxX(long y) {
-            if (getMinY() <= y && y <= getMaxY()) return getMaxX();
-            return Long.MIN_VALUE;
+            return Math.max(from.x, to.x);
         }
 
         private long length() {
@@ -72,8 +57,8 @@ public class Day18_2023 implements Puzzle {
         long minY = Math.abs(coloredTunnels.stream().mapToLong(Edge::getMinY).min().getAsLong()) + 1;
 
         for (Edge current : coloredTunnels) {
-            out += (current.from.getY() + current.to.getY() + minY * 2) *
-                ((current.from.getX() + minX) - (current.to.getX() + minX)) / 2.0;
+            out += (current.from.y + current.to.y + minY * 2) *
+                ((current.from.x + minX) - (current.to.x + minX)) / 2.0;
             out += (current.length()) / 2.0;
         }
 
@@ -102,12 +87,12 @@ public class Day18_2023 implements Puzzle {
     private List<Edge> dig(List<String> lines) {
         List<Edge> out = new ArrayList<>();
 
-        Position current = new Position(0, 0);
+        Vec3L current = new Vec3L(0, 0);
         for (String s : lines) {
             Direction direction = Direction.getDirection4(s.split(" ")[0]);
             long length = Long.parseLong(s.split(" ")[1]);
 
-            Position other = current.applyDirection(direction, length);
+            Vec3L other = current.add(direction.vec().mult(length));
             out.add(new Edge(current, other));
             current = other;
         }

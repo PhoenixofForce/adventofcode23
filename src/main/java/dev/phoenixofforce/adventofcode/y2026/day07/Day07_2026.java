@@ -2,7 +2,7 @@ package dev.phoenixofforce.adventofcode.y2026.day07;
 
 import dev.phoenixofforce.adventofcode.meta.Puzzle;
 import dev.phoenixofforce.adventofcode.meta.PuzzleInput;
-import dev.phoenixofforce.adventofcode.solver.Position;
+import dev.phoenixofforce.adventofcode.solver.Vec3L;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -17,17 +17,17 @@ public class Day07_2026 implements Puzzle {
 
     @Override
     public Object solvePart1(PuzzleInput input) {
-        Map<String, Position> positions = solveWithGauss(input);
-        return positions.get("SHOVEL").getX() + "," + positions.get("SHOVEL").getY();
+        Map<String, Vec3L> positions = solveWithGauss(input);
+        return positions.get("SHOVEL").x + "," + positions.get("SHOVEL").y;
     }
 
     @Override
     public Object solvePart2(PuzzleInput input) {
-        Map<String, Position> positions = solveWithGauss(input);
-        return positions.get("X").getX() + "," + positions.get("X").getY();
+        Map<String, Vec3L> positions = solveWithGauss(input);
+        return positions.get("X").x + "," + positions.get("X").y;
     }
 
-    private Map<String, Position> solveWithGauss(PuzzleInput input) {
+    private Map<String, Vec3L> solveWithGauss(PuzzleInput input) {
         Set<String> vars = new HashSet<>();
         List<Map<String, BigDecimal>> equations = new ArrayList<>();
 
@@ -96,11 +96,11 @@ public class Day07_2026 implements Puzzle {
         }
 
         Map<String, BigDecimal> result = Gauss.solve(equations);
-        Map<String, Position> positions = new HashMap<>();
+        Map<String, Vec3L> positions = new HashMap<>();
         for (String var : vars) {
             BigDecimal x = result.getOrDefault(var + "_x", BigDecimal.ZERO);
             BigDecimal y = result.getOrDefault(var + "_y", BigDecimal.ZERO);
-            positions.put(var, new Position(x.longValue(), y.longValue()));
+            positions.put(var, new Vec3L(x.longValue(), y.longValue()));
         }
 
         return positions;

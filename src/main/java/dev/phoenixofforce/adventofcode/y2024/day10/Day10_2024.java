@@ -3,7 +3,7 @@ package dev.phoenixofforce.adventofcode.y2024.day10;
 import dev.phoenixofforce.adventofcode.meta.Puzzle;
 import dev.phoenixofforce.adventofcode.meta.PuzzleInput;
 import dev.phoenixofforce.adventofcode.solver.Direction;
-import dev.phoenixofforce.adventofcode.solver.Position;
+import dev.phoenixofforce.adventofcode.solver.Vec3L;
 
 import org.springframework.stereotype.Component;
 
@@ -23,7 +23,7 @@ public class Day10_2024 implements Puzzle {
                 char c = input.getChar(x, y);
                 if (c != '0') continue;
 
-                List<List<Position>> allPaths = findAllPaths(input, new Position(x, y));
+                List<List<Vec3L>> allPaths = findAllPaths(input, new Vec3L(x, y));
                 out += allPaths.stream().map(List::getLast).distinct().count();
                 part2solution += allPaths.size();
             }
@@ -37,16 +37,16 @@ public class Day10_2024 implements Puzzle {
         return part2solution;
     }
 
-    private List<List<Position>> findAllPaths(PuzzleInput input, Position start) {
-        List<List<Position>> allPaths = new ArrayList<>();
-        List<List<Position>> openPaths = new ArrayList<>();
+    private List<List<Vec3L>> findAllPaths(PuzzleInput input, Vec3L start) {
+        List<List<Vec3L>> allPaths = new ArrayList<>();
+        List<List<Vec3L>> openPaths = new ArrayList<>();
 
         openPaths.add(List.of(start));
 
         while (!openPaths.isEmpty()) {
-            List<Position> path = openPaths.removeFirst();
-            for (Position next : getNextSteps(input, path.getLast())) {
-                List<Position> newPath = new ArrayList<>(path);
+            List<Vec3L> path = openPaths.removeFirst();
+            for (Vec3L next : getNextSteps(input, path.getLast())) {
+                List<Vec3L> newPath = new ArrayList<>(path);
                 newPath.add(next);
 
                 if (input.getChar(next) == '9') allPaths.add(newPath);
@@ -57,10 +57,10 @@ public class Day10_2024 implements Puzzle {
         return allPaths;
     }
 
-    private List<Position> getNextSteps(PuzzleInput input, Position current) {
-        List<Position> next = new ArrayList<>();
+    private List<Vec3L> getNextSteps(PuzzleInput input, Vec3L current) {
+        List<Vec3L> next = new ArrayList<>();
         int currentHeight = Integer.parseInt(input.getChar(current) + "");
-        for (Position p : Direction.getNeighbors4(Position::new, (int) current.getX(), (int) current.getY())) {
+        for (Vec3L p : Direction.getNeighbors4(current)) {
             if (!input.inbounds(p)) continue;
             int nextHeight = Integer.parseInt(input.getChar(p) + "");
             if (nextHeight != currentHeight + 1) continue;

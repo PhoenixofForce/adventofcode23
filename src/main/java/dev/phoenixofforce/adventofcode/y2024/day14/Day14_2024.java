@@ -3,7 +3,7 @@ package dev.phoenixofforce.adventofcode.y2024.day14;
 import dev.phoenixofforce.adventofcode.meta.Puzzle;
 import dev.phoenixofforce.adventofcode.meta.PuzzleInput;
 import dev.phoenixofforce.adventofcode.solver.Direction;
-import dev.phoenixofforce.adventofcode.solver.Position;
+import dev.phoenixofforce.adventofcode.solver.Vec3L;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -20,9 +20,9 @@ public class Day14_2024 implements Puzzle {
     @AllArgsConstructor
     private static class Robot {
 
-        private Position position;
+        private Vec3L position;
 
-        private Position velocity;
+        private Vec3L velocity;
     }
 
     private static final int WIDTH = 101;
@@ -41,14 +41,14 @@ public class Day14_2024 implements Puzzle {
                 String[] positionValues = positionVelocity[0].split(",");
                 String[] velocityValues = positionVelocity[1].split(",");
                 return new Robot(
-                    new Position(Long.parseLong(positionValues[0]), Long.parseLong(positionValues[1])),
-                    new Position(Long.parseLong(velocityValues[0]), Long.parseLong(velocityValues[1])));
+                    new Vec3L(Long.parseLong(positionValues[0]), Long.parseLong(positionValues[1])),
+                    new Vec3L(Long.parseLong(velocityValues[0]), Long.parseLong(velocityValues[1])));
             }).toList();
 
         for (int i = 0; i < SIMULATIONS; i++) {
             for (Robot r : robots) {
-                long newX = r.getPosition().getX() + r.getVelocity().getX();
-                long newY = r.getPosition().getY() + r.getVelocity().getY();
+                long newX = r.getPosition().x + r.getVelocity().x;
+                long newY = r.getPosition().y + r.getVelocity().y;
 
                 r.setPosition(wrapPosition(newX, newY));
             }
@@ -57,14 +57,14 @@ public class Day14_2024 implements Puzzle {
         int[] robotsInQuadrant = { 0, 0, 0, 0 };
         for (Robot r : robots) {
             int index = -1;
-            if (r.getPosition().getX() < (WIDTH - 1) / 2 && r.getPosition().getY() < (HEIGHT - 1) / 2) {
+            if (r.getPosition().x < (WIDTH - 1) / 2 && r.getPosition().y < (HEIGHT - 1) / 2) {
                 index = 0;
-            } else if (r.getPosition().getX() > (WIDTH - 1) / 2 && r.getPosition().getY() < (HEIGHT - 1) / 2) {
+            } else if (r.getPosition().x > (WIDTH - 1) / 2 && r.getPosition().y < (HEIGHT - 1) / 2) {
                 index = 1;
-            } else if (r.getPosition().getX() < (WIDTH - 1) / 2 && r.getPosition().getY() > (HEIGHT - 1) / 2) {
+            } else if (r.getPosition().x < (WIDTH - 1) / 2 && r.getPosition().y > (HEIGHT - 1) / 2) {
                 index = 2;
             }
-            if (r.getPosition().getX() > (WIDTH - 1) / 2 && r.getPosition().getY() > (HEIGHT - 1) / 2) {
+            if (r.getPosition().x > (WIDTH - 1) / 2 && r.getPosition().y > (HEIGHT - 1) / 2) {
                 index = 3;
             }
 
@@ -84,8 +84,8 @@ public class Day14_2024 implements Puzzle {
                 String[] positionValues = positionVelocity[0].split(",");
                 String[] velocityValues = positionVelocity[1].split(",");
                 return new Robot(
-                    new Position(Long.parseLong(positionValues[0]), Long.parseLong(positionValues[1])),
-                    new Position(Long.parseLong(velocityValues[0]), Long.parseLong(velocityValues[1])));
+                    new Vec3L(Long.parseLong(positionValues[0]), Long.parseLong(positionValues[1])),
+                    new Vec3L(Long.parseLong(velocityValues[0]), Long.parseLong(velocityValues[1])));
             }).toList();
 
         long i = 0;
@@ -94,13 +94,13 @@ public class Day14_2024 implements Puzzle {
             i++;
 
             for (Robot r : robots) {
-                long newX = r.getPosition().getX() + r.getVelocity().getX();
-                long newY = r.getPosition().getY() + r.getVelocity().getY();
+                long newX = r.getPosition().x + r.getVelocity().x;
+                long newY = r.getPosition().y + r.getVelocity().y;
 
                 r.setPosition(wrapPosition(newX, newY));
             }
 
-            Set<Position> positionToRobot = robots.stream().map(Robot::getPosition).collect(Collectors.toSet());
+            Set<Vec3L> positionToRobot = robots.stream().map(Robot::getPosition).collect(Collectors.toSet());
             for (Robot r : robots) {
                 if (createBucket(positionToRobot, r).size() < 50) {
                     continue;
@@ -109,7 +109,7 @@ public class Day14_2024 implements Puzzle {
                 for (int y = 0; y < HEIGHT; y++) {
                     for (int x = 0; x < WIDTH; x++) {
                         char c = ' ';
-                        if (positionToRobot.contains(new Position(x, y))) c = '#';
+                        if (positionToRobot.contains(new Vec3L(x, y))) c = '#';
                         System.out.print(c);
                     }
                     System.out.println();
@@ -120,18 +120,18 @@ public class Day14_2024 implements Puzzle {
         }
     }
 
-    private Set<Position> createBucket(Set<Position> positionToRobot, Robot start) {
-        Set<Position> bucket = new HashSet<>();
-        List<Position> open = new ArrayList<>();
+    private Set<Vec3L> createBucket(Set<Vec3L> positionToRobot, Robot start) {
+        Set<Vec3L> bucket = new HashSet<>();
+        List<Vec3L> open = new ArrayList<>();
         open.add(start.getPosition());
 
         while (!open.isEmpty()) {
-            Position current = open.removeFirst();
+            Vec3L current = open.removeFirst();
             if (bucket.contains(current)) continue;
             bucket.add(current);
 
-            for (Position next : Direction.getNeighbors4(Position::new, (int) current.getX(), (int) current.getY())) {
-                Position pos = wrapPosition(next.getX(), next.getY());
+            for (Vec3L next : Direction.getNeighbors4(current)) {
+                Vec3L pos = wrapPosition(next.x, next.y);
 
                 if (!positionToRobot.contains(pos)) continue;
                 if (open.contains(pos) || bucket.contains(pos)) continue;
@@ -142,7 +142,7 @@ public class Day14_2024 implements Puzzle {
         return bucket;
     }
 
-    private Position wrapPosition(long newX, long newY) {
+    private Vec3L wrapPosition(long newX, long newY) {
         newX %= WIDTH;
         while (newX < 0)
             newX += WIDTH;
@@ -150,6 +150,6 @@ public class Day14_2024 implements Puzzle {
         newY %= HEIGHT;
         while (newY < 0)
             newY += HEIGHT;
-        return new Position(newX, newY);
+        return new Vec3L(newX, newY);
     }
 }

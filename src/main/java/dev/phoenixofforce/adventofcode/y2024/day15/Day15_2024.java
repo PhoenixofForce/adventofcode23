@@ -3,7 +3,7 @@ package dev.phoenixofforce.adventofcode.y2024.day15;
 import dev.phoenixofforce.adventofcode.meta.Puzzle;
 import dev.phoenixofforce.adventofcode.meta.PuzzleInput;
 import dev.phoenixofforce.adventofcode.solver.Direction;
-import dev.phoenixofforce.adventofcode.solver.Position;
+import dev.phoenixofforce.adventofcode.solver.Vec3L;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -19,11 +19,11 @@ public class Day15_2024 implements Puzzle {
     @AllArgsConstructor
     private static class WideBox {
 
-        private Position pos1;
+        private Vec3L pos1;
 
-        private Position pos2;
+        private Vec3L pos2;
 
-        private boolean anyMatches(Position pos) {
+        private boolean anyMatches(Vec3L pos) {
             return pos.equals(pos1) || pos.equals(pos2);
         }
     }
@@ -39,8 +39,8 @@ public class Day15_2024 implements Puzzle {
     }
 
     private long solve(PuzzleInput input, boolean part2) {
-        Position robot = null;
-        Map<Position, Boolean> isWall = new HashMap<>();
+        Vec3L robot = null;
+        Map<Vec3L, Boolean> isWall = new HashMap<>();
         List<WideBox> boxes = new ArrayList<>();
 
         int y = 0;
@@ -53,18 +53,18 @@ public class Day15_2024 implements Puzzle {
                 char c = input.getChar(x, y);
 
                 if (part2) {
-                    if (c == '@') robot = new Position(x * 2L, y);
+                    if (c == '@') robot = new Vec3L(x * 2L, y);
                     if (c == 'O') {
-                        boxes.add(new WideBox(new Position(x * 2L, y), new Position(x * 2L + 1, y)));
+                        boxes.add(new WideBox(new Vec3L(x * 2L, y), new Vec3L(x * 2L + 1, y)));
                     }
-                    isWall.put(new Position(x * 2L, y), c == '#');
-                    isWall.put(new Position(x * 2L + 1, y), c == '#');
+                    isWall.put(new Vec3L(x * 2L, y), c == '#');
+                    isWall.put(new Vec3L(x * 2L + 1, y), c == '#');
                     continue;
                 }
 
-                if (c == '@') robot = new Position(x, y);
-                if (c == 'O') boxes.add(new WideBox(new Position(x, y), new Position(x, y)));
-                isWall.put(new Position(x, y), c == '#');
+                if (c == '@') robot = new Vec3L(x, y);
+                if (c == 'O') boxes.add(new WideBox(new Vec3L(x, y), new Vec3L(x, y)));
+                isWall.put(new Vec3L(x, y), c == '#');
             }
         }
 
@@ -81,13 +81,13 @@ public class Day15_2024 implements Puzzle {
         }
 
         return boxes.stream()
-            .mapToLong(e -> e.getPos1().getY() * 100 + e.getPos1().getX())
+            .mapToLong(e -> e.getPos1().y * 100 + e.getPos1().x)
             .sum();
     }
 
-    private boolean canMove(Position position, Direction direction, List<WideBox> boxes,
-        Map<Position, Boolean> isWall) {
-        Position nextPosition = position.applyDirection(direction);
+    private boolean canMove(Vec3L position, Direction direction, List<WideBox> boxes,
+        Map<Vec3L, Boolean> isWall) {
+        Vec3L nextPosition = position.add(direction);
         if (isWall.get(nextPosition)) return false;
 
         Optional<WideBox> box = boxes.stream().filter(e -> e.anyMatches(nextPosition)).findFirst();
@@ -103,8 +103,8 @@ public class Day15_2024 implements Puzzle {
         return true;
     }
 
-    private Position move(Position position, Direction direction, List<WideBox> boxes, Map<Position, Boolean> isWall) {
-        Position nextPosition = position.applyDirection(direction);
+    private Vec3L move(Vec3L position, Direction direction, List<WideBox> boxes, Map<Vec3L, Boolean> isWall) {
+        Vec3L nextPosition = position.add(direction);
         if (isWall.get(nextPosition)) return null;
 
         Optional<WideBox> box = boxes.stream().filter(e -> e.anyMatches(nextPosition)).findFirst();
@@ -112,9 +112,9 @@ public class Day15_2024 implements Puzzle {
         return nextPosition;
     }
 
-    private void moveBox(WideBox box, Direction direction, List<WideBox> boxes, Map<Position, Boolean> isWall) {
-        Position nextPosition1 = box.getPos1().applyDirection(direction);
-        Position nextPosition2 = box.getPos2().applyDirection(direction);
+    private void moveBox(WideBox box, Direction direction, List<WideBox> boxes, Map<Vec3L, Boolean> isWall) {
+        Vec3L nextPosition1 = box.getPos1().add(direction);
+        Vec3L nextPosition2 = box.getPos2().add(direction);
 
         if (isWall.get(nextPosition1)) return;
         if (isWall.get(nextPosition2)) return;

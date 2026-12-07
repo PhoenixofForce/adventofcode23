@@ -2,7 +2,7 @@ package dev.phoenixofforce.adventofcode.y2025.day08;
 
 import dev.phoenixofforce.adventofcode.meta.Puzzle;
 import dev.phoenixofforce.adventofcode.meta.PuzzleInput;
-import dev.phoenixofforce.adventofcode.solver.Position;
+import dev.phoenixofforce.adventofcode.solver.Vec3L;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -16,18 +16,18 @@ public class Day08_2025 implements Puzzle {
 
     @Override
     public Object solvePart1(PuzzleInput input) {
-        List<Position> junctionBoxes = input.getLines()
+        List<Vec3L> junctionBoxes = input.getLines()
             .stream()
             .map(line -> {
                 String[] parts = line.split(",");
-                return new Position(Long.parseLong(parts[0]), Long.parseLong(parts[1]), Long.parseLong(parts[2]));
+                return new Vec3L(Long.parseLong(parts[0]), Long.parseLong(parts[1]), Long.parseLong(parts[2]));
             })
             .toList();
 
-        List<Set<Position>> circuits = new ArrayList<>(
+        List<Set<Vec3L>> circuits = new ArrayList<>(
             junctionBoxes.stream()
                 .map(e -> {
-                    Set<Position> s = new HashSet<>();
+                    Set<Vec3L> s = new HashSet<>();
                     s.add(e);
                     return s;
                 }).toList());
@@ -37,12 +37,12 @@ public class Day08_2025 implements Puzzle {
         for (int c = 0; c < pairsToConnect; c++) {
             double currentShortestConnection = Long.MAX_VALUE;
 
-            Position p1 = null, p2 = null;
+            Vec3L p1 = null, p2 = null;
             for (int i = 0; i < junctionBoxes.size() - 1; i++) {
                 for (int j = i + 1; j < junctionBoxes.size(); j++) {
-                    Position first = junctionBoxes.get(i);
-                    Position second = junctionBoxes.get(j);
-                    double distance = first.distance(second);
+                    Vec3L first = junctionBoxes.get(i);
+                    Vec3L second = junctionBoxes.get(j);
+                    double distance = first.distanceTo(second);
 
                     if (distance > maxDistanceFound && distance < currentShortestConnection) {
                         currentShortestConnection = distance;
@@ -54,15 +54,15 @@ public class Day08_2025 implements Puzzle {
             if (p1 == null || p2 == null) break;
 
             maxDistanceFound = currentShortestConnection;
-            Position finalP1 = p1;
-            Position finalP2 = p2;
-            List<Set<Position>> existingCircuits = circuits.stream()
+            Vec3L finalP1 = p1;
+            Vec3L finalP2 = p2;
+            List<Set<Vec3L>> existingCircuits = circuits.stream()
                 .filter(e -> e.contains(finalP1) || e.contains(finalP2))
                 .toList();
 
             if (existingCircuits.size() == 1) continue;
-            Set<Position> combinedCircuit = new HashSet<>();
-            for (Set<Position> circuit : existingCircuits) {
+            Set<Vec3L> combinedCircuit = new HashSet<>();
+            for (Set<Vec3L> circuit : existingCircuits) {
                 combinedCircuit.addAll(circuit);
                 circuits.remove(circuit);
             }
@@ -84,18 +84,18 @@ public class Day08_2025 implements Puzzle {
 
     @Override
     public Object solvePart2(PuzzleInput input) {
-        List<Position> junctionBoxes = input.getLines()
+        List<Vec3L> junctionBoxes = input.getLines()
             .stream()
             .map(line -> {
                 String[] parts = line.split(",");
-                return new Position(Long.parseLong(parts[0]), Long.parseLong(parts[1]), Long.parseLong(parts[2]));
+                return new Vec3L(Long.parseLong(parts[0]), Long.parseLong(parts[1]), Long.parseLong(parts[2]));
             })
             .toList();
 
-        List<Set<Position>> circuits = new ArrayList<>(
+        List<Set<Vec3L>> circuits = new ArrayList<>(
             junctionBoxes.stream()
                 .map(e -> {
-                    Set<Position> s = new HashSet<>();
+                    Set<Vec3L> s = new HashSet<>();
                     s.add(e);
                     return s;
                 }).toList());
@@ -105,12 +105,12 @@ public class Day08_2025 implements Puzzle {
         while (circuits.size() > 1) {
             double currentShortestConnection = Long.MAX_VALUE;
 
-            Position p1 = null, p2 = null;
+            Vec3L p1 = null, p2 = null;
             for (int i = 0; i < junctionBoxes.size() - 1; i++) {
                 for (int j = i + 1; j < junctionBoxes.size(); j++) {
-                    Position first = junctionBoxes.get(i);
-                    Position second = junctionBoxes.get(j);
-                    double distance = first.distance(second);
+                    Vec3L first = junctionBoxes.get(i);
+                    Vec3L second = junctionBoxes.get(j);
+                    double distance = first.distanceTo(second);
 
                     if (distance > maxDistanceFound && distance < currentShortestConnection) {
                         currentShortestConnection = distance;
@@ -121,17 +121,17 @@ public class Day08_2025 implements Puzzle {
             }
             if (p1 == null || p2 == null) break;
 
-            lastX = p1.getX() * p2.getX();
+            lastX = p1.x * p2.x;
             maxDistanceFound = currentShortestConnection;
-            Position finalP1 = p1;
-            Position finalP2 = p2;
-            List<Set<Position>> existingCircuits = circuits.stream()
+            Vec3L finalP1 = p1;
+            Vec3L finalP2 = p2;
+            List<Set<Vec3L>> existingCircuits = circuits.stream()
                 .filter(e -> e.contains(finalP1) || e.contains(finalP2))
                 .toList();
 
             if (existingCircuits.size() == 1) continue;
-            Set<Position> combinedCircuit = new HashSet<>();
-            for (Set<Position> circuit : existingCircuits) {
+            Set<Vec3L> combinedCircuit = new HashSet<>();
+            for (Set<Vec3L> circuit : existingCircuits) {
                 combinedCircuit.addAll(circuit);
                 circuits.remove(circuit);
             }

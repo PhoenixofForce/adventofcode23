@@ -21,7 +21,7 @@ public class Dijkstra<State> {
 
     public interface Heuristic<State> {
 
-        int heuristic(State t);
+        long heuristic(State t);
     }
 
     public interface EndFinder<State> {

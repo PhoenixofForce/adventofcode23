@@ -2,7 +2,7 @@ package dev.phoenixofforce.adventofcode.y2023.day22;
 
 import dev.phoenixofforce.adventofcode.meta.Puzzle;
 import dev.phoenixofforce.adventofcode.meta.PuzzleInput;
-import dev.phoenixofforce.adventofcode.solver.Position;
+import dev.phoenixofforce.adventofcode.solver.Vec3L;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -20,15 +20,15 @@ public class Day22_2023 implements Puzzle {
     @EqualsAndHashCode
     private static class Brick {
 
-        private Position first, second;
+        private Vec3L first, second;
 
         public Brick(String line) {
-            List<Position> positions = Arrays.stream(line.split("~"))
+            List<Vec3L> positions = Arrays.stream(line.split("~"))
                 .map(p -> {
                     List<Integer> coords = Arrays.stream(p.split(","))
                         .map(Integer::parseInt)
                         .toList();
-                    return new Position(coords.get(0), coords.get(1), coords.get(2));
+                    return new Vec3L(coords.get(0), coords.get(1), coords.get(2));
                 }).toList();
 
             this.first = positions.getFirst();
@@ -41,9 +41,9 @@ public class Day22_2023 implements Puzzle {
         }
 
         boolean overlaps(Brick other) {
-            return other.getFirst().getX() <= second.getX() && first.getX() <= other.getSecond().getX() &&
-                other.getFirst().getY() <= second.getY() && first.getY() <= other.getSecond().getY() &&
-                other.getFirst().getZ() <= second.getZ() && first.getZ() <= other.getSecond().getZ();
+            return other.getFirst().x <= second.x && first.x <= other.getSecond().x &&
+                other.getFirst().y <= second.y && first.y <= other.getSecond().y &&
+                other.getFirst().z <= second.z && first.z <= other.getSecond().z;
         }
     }
 
@@ -51,7 +51,7 @@ public class Day22_2023 implements Puzzle {
     public Object solvePart1(PuzzleInput input) {
         List<Brick> bricks = input.getLines().stream()
             .map(Brick::new)
-            .sorted(Comparator.comparing(b -> b.getFirst().getZ()))
+            .sorted(Comparator.comparing(b -> b.getFirst().z))
             .toList();
 
         simulateFalling(bricks);
@@ -59,13 +59,13 @@ public class Day22_2023 implements Puzzle {
         long out = 0;
         for (Brick brick : bricks) {
             Brick brickButHigher = brick.clone();
-            brickButHigher.setSecond(brickButHigher.getSecond().offset(0, 0, 1));
+            brickButHigher.setSecond(brickButHigher.getSecond().add(0, 0, 1));
             List<Brick> supports = bricks.stream().filter(e -> e != brick && e.overlaps(brickButHigher)).toList();
 
             boolean anyHasBrickAsOnlySupport = false;
             for (Brick supported : supports) {
                 Brick supportedButMoreDown = supported.clone();
-                supportedButMoreDown.setFirst(supportedButMoreDown.getFirst().offset(0, 0, -1));
+                supportedButMoreDown.setFirst(supportedButMoreDown.getFirst().add(0, 0, -1));
 
                 List<Brick> supportedBy = bricks.stream()
                     .filter(e -> e != supported && e.overlaps(supportedButMoreDown)).toList();
@@ -86,7 +86,7 @@ public class Day22_2023 implements Puzzle {
     public Object solvePart2(PuzzleInput input) {
         List<Brick> bricks = input.getLines().stream()
             .map(Brick::new)
-            .sorted(Comparator.comparing(b -> b.getFirst().getZ()))
+            .sorted(Comparator.comparing(b -> b.getFirst().z))
             .toList();
 
         simulateFalling(bricks);
@@ -125,14 +125,14 @@ public class Day22_2023 implements Puzzle {
             changes = false;
             for (int i = 0; i < bricks.size(); i++) {
                 Brick brick = bricks.get(i);
-                if (brick.first.getZ() == 1) continue;
+                if (brick.first.z == 1) continue;
 
-                brick.setFirst(brick.getFirst().offset(0, 0, -1));
-                brick.setSecond(brick.getSecond().offset(0, 0, -1));
+                brick.setFirst(brick.getFirst().add(0, 0, -1));
+                brick.setSecond(brick.getSecond().add(0, 0, -1));
 
                 if (bricks.stream().anyMatch(b -> b != brick && b.overlaps(brick))) {
-                    brick.setFirst(brick.getFirst().offset(0, 0, 1));
-                    brick.setSecond(brick.getSecond().offset(0, 0, 1));
+                    brick.setFirst(brick.getFirst().add(0, 0, 1));
+                    brick.setSecond(brick.getSecond().add(0, 0, 1));
                 } else {
                     changes = true;
                 }

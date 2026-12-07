@@ -2,7 +2,7 @@ package dev.phoenixofforce.adventofcode.y2023.day03;
 
 import dev.phoenixofforce.adventofcode.meta.Puzzle;
 import dev.phoenixofforce.adventofcode.meta.PuzzleInput;
-import dev.phoenixofforce.adventofcode.solver.Position;
+import dev.phoenixofforce.adventofcode.solver.Vec3L;
 
 import org.springframework.stereotype.Component;
 
@@ -14,7 +14,7 @@ import java.util.Map;
 @Component
 public class Day03_2023 implements Puzzle {
 
-    private final Map<Position, List<Integer>> gears = new HashMap<>();
+    private final Map<Vec3L, List<Integer>> gears = new HashMap<>();
 
     @Override
     public Object solvePart1(PuzzleInput input) {
@@ -70,7 +70,7 @@ public class Day03_2023 implements Puzzle {
                     .charAt(charIndex + dx);
                 if (!Character.isDigit(toCheck) && toCheck != '.') isPartNumber = true;
                 if (toCheck == '*') {
-                    Position gear = new Position(charIndex + dx, lineIndex + dy);
+                    Vec3L gear = new Vec3L(charIndex + dx, lineIndex + dy);
                     if (!gears.containsKey(gear)) gears.put(gear, new ArrayList<>());
                     gears.get(gear).add(Integer.parseInt(currentNumber));
                 }

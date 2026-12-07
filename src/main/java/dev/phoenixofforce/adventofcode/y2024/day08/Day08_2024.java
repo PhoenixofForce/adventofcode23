@@ -2,7 +2,7 @@ package dev.phoenixofforce.adventofcode.y2024.day08;
 
 import dev.phoenixofforce.adventofcode.meta.Puzzle;
 import dev.phoenixofforce.adventofcode.meta.PuzzleInput;
-import dev.phoenixofforce.adventofcode.solver.Position;
+import dev.phoenixofforce.adventofcode.solver.Vec3L;
 
 import org.springframework.stereotype.Component;
 
@@ -22,13 +22,13 @@ public class Day08_2024 implements Puzzle {
     }
 
     private long solve(PuzzleInput input, boolean part2) {
-        List<Position> allAntennas = new ArrayList<>();
-        Map<Position, Character> frequencies = new HashMap<>();
-        Set<Position> antinodes = new HashSet<>();
+        List<Vec3L> allAntennas = new ArrayList<>();
+        Map<Vec3L, Character> frequencies = new HashMap<>();
+        Set<Vec3L> antinodes = new HashSet<>();
 
         for (int x = 0; x < input.width(); x++) {
             for (int y = 0; y < input.height(); y++) {
-                Position position = new Position(x, y);
+                Vec3L position = new Vec3L(x, y);
                 char c = input.getChar(position);
                 if (c == '.') continue;
                 allAntennas.add(position);
@@ -37,22 +37,22 @@ public class Day08_2024 implements Puzzle {
         }
 
         for (int i = 1; i < allAntennas.size(); i++) {
-            Position firstAntenna = allAntennas.get(i);
+            Vec3L firstAntenna = allAntennas.get(i);
             char firstFrequency = frequencies.get(firstAntenna);
             for (int j = 0; j < i; j++) {
-                Position secondAntenna = allAntennas.get(j);
+                Vec3L secondAntenna = allAntennas.get(j);
                 char secondFrequency = frequencies.get(secondAntenna);
                 if (firstFrequency != secondFrequency) continue;
 
-                long dx = firstAntenna.getX() - secondAntenna.getX();
-                long dy = firstAntenna.getY() - secondAntenna.getY();
+                long dx = firstAntenna.x - secondAntenna.x;
+                long dy = firstAntenna.y - secondAntenna.y;
 
-                Position firstAntinode = new Position(secondAntenna.getX(), secondAntenna.getY());
-                Position secondAntinode = new Position(firstAntenna.getX(), firstAntenna.getY());
+                Vec3L firstAntinode = new Vec3L(secondAntenna.x, secondAntenna.y);
+                Vec3L secondAntinode = new Vec3L(firstAntenna.x, firstAntenna.y);
 
                 if (!part2) {
-                    firstAntinode = new Position(firstAntinode.getX() - dx, firstAntinode.getY() - dy);
-                    secondAntinode = new Position(secondAntinode.getX() + dx, secondAntinode.getY() + dy);
+                    firstAntinode = new Vec3L(firstAntinode.x - dx, firstAntinode.y - dy);
+                    secondAntinode = new Vec3L(secondAntinode.x + dx, secondAntinode.y + dy);
                     if (input.inbounds(firstAntinode)) antinodes.add(firstAntinode);
                     if (input.inbounds(secondAntinode)) antinodes.add(secondAntinode);
                     continue;
@@ -60,12 +60,12 @@ public class Day08_2024 implements Puzzle {
 
                 while (input.inbounds(firstAntinode)) {
                     antinodes.add(firstAntinode);
-                    firstAntinode = new Position(firstAntinode.getX() - dx, firstAntinode.getY() - dy);
+                    firstAntinode = new Vec3L(firstAntinode.x - dx, firstAntinode.y - dy);
                 }
 
                 while (input.inbounds(secondAntinode)) {
                     antinodes.add(secondAntinode);
-                    secondAntinode = new Position(secondAntinode.getX() + dx, secondAntinode.getY() + dy);
+                    secondAntinode = new Vec3L(secondAntinode.x + dx, secondAntinode.y + dy);
                 }
             }
         }

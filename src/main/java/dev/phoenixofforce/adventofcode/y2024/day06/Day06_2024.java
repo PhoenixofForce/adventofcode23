@@ -3,7 +3,7 @@ package dev.phoenixofforce.adventofcode.y2024.day06;
 import dev.phoenixofforce.adventofcode.meta.Puzzle;
 import dev.phoenixofforce.adventofcode.meta.PuzzleInput;
 import dev.phoenixofforce.adventofcode.solver.Direction;
-import dev.phoenixofforce.adventofcode.solver.Position;
+import dev.phoenixofforce.adventofcode.solver.Vec3L;
 
 import org.springframework.stereotype.Component;
 
@@ -15,23 +15,23 @@ import java.util.Set;
 @Component
 public class Day06_2024 implements Puzzle {
 
-    private final Set<Position> visitedPoints = new HashSet<>();
+    private final Set<Vec3L> visitedPoints = new HashSet<>();
 
-    private Position startPosition;
+    private Vec3L startPosition;
 
     private Direction startDirection;
 
     @Override
     public Object solvePart1(PuzzleInput input) {
 
-        Position position = null;
+        Vec3L position = null;
         Direction currentDirection = null;
 
         outer: for (int y = 0; y < input.height(); y++) {
             for (int x = 0; x < input.width(); x++) {
                 char c = input.getChar(x, y);
                 if (Direction.isDirection(c)) {
-                    this.startPosition = new Position(x, y);
+                    this.startPosition = new Vec3L(x, y);
                     this.startDirection = Direction.getDirection4(c);
 
                     position = startPosition;
@@ -45,7 +45,7 @@ public class Day06_2024 implements Puzzle {
 
         if (position == null || currentDirection == null) return "";
         while (input.inbounds(position)) {
-            Position newPosition = position.applyDirection(currentDirection);
+            Vec3L newPosition = position.add(currentDirection);
             if (input.getCharOrElseDot(newPosition) == '#') {
                 currentDirection = currentDirection.clockwise();
                 continue;
@@ -62,7 +62,7 @@ public class Day06_2024 implements Puzzle {
     public Object solvePart2(PuzzleInput input) {
         long i = 0;
         long out = 0;
-        for (Position currentPosition : visitedPoints) {
+        for (Vec3L currentPosition : visitedPoints) {
             i++;
             if (startPosition.equals(currentPosition)) continue;
             System.out.println("Testing " + i + " / " + visitedPoints.size() + " - " + out);
@@ -76,10 +76,10 @@ public class Day06_2024 implements Puzzle {
         return out;
     }
 
-    private boolean hasInfiniteLoop(PuzzleInput input, Position position, Direction currentDirection) {
-        List<Position> path = new ArrayList<>();
+    private boolean hasInfiniteLoop(PuzzleInput input, Vec3L position, Direction currentDirection) {
+        List<Vec3L> path = new ArrayList<>();
         while (input.inbounds(position)) {
-            Position newPosition = position.applyDirection(currentDirection);
+            Vec3L newPosition = position.add(currentDirection);
             if (input.getCharOrElseDot(newPosition) == '#') {
                 currentDirection = currentDirection.clockwise();
                 continue;
@@ -96,7 +96,7 @@ public class Day06_2024 implements Puzzle {
         return false;
     }
 
-    private boolean hasLoop(List<Position> path, Position position) {
+    private boolean hasLoop(List<Vec3L> path, Vec3L position) {
         if (path.indexOf(position) == path.lastIndexOf(position)) {
             return false;
         }
@@ -108,8 +108,8 @@ public class Day06_2024 implements Puzzle {
             return false;
         }
 
-        List<Position> firstPossibleLoop = path.subList(lastIndex, path.size());
-        List<Position> secondPossibleLoop = path.subList(lastIndex - entriesSinceLastIndex, lastIndex);
+        List<Vec3L> firstPossibleLoop = path.subList(lastIndex, path.size());
+        List<Vec3L> secondPossibleLoop = path.subList(lastIndex - entriesSinceLastIndex, lastIndex);
 
         boolean allTheSame = true;
         for (int i = 0; i < firstPossibleLoop.size(); i++) {

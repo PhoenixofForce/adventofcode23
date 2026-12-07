@@ -1,6 +1,6 @@
 package dev.phoenixofforce.adventofcode.meta;
 
-import dev.phoenixofforce.adventofcode.solver.Position;
+import dev.phoenixofforce.adventofcode.solver.Vec3L;
 
 import lombok.Getter;
 
@@ -89,8 +89,8 @@ public class PuzzleInput {
         return lines.get((int) y).charAt((int) x);
     }
 
-    public char getChar(Position pos) {
-        return getChar(pos.getX(), pos.getY());
+    public char getChar(Vec3L pos) {
+        return getChar(pos.x, pos.y);
     }
 
     public void setChar(long x, long y, char c) {
@@ -100,47 +100,39 @@ public class PuzzleInput {
         this.lines.set((int) y, newLine.toString());
     }
 
-    public void setChar(Position pos, char c) {
-        this.setChar(pos.getX(), pos.getY(), c);
+    public void setChar(Vec3L pos, char c) {
+        this.setChar(pos.x, pos.y, c);
     }
 
-    public char getCharOrElseDot(Position pos) {
+    public char getCharOrElseDot(Vec3L pos) {
         return getCharOrElse(pos, '.');
     }
 
-    public char getCharOrElse(Position pos, char defaultChar) {
+    public char getCharOrElse(Vec3L pos, char defaultChar) {
         if (!inbounds(pos)) return defaultChar;
-        return getChar(pos.getX(), pos.getY());
+        return getChar(pos.x, pos.y);
     }
 
     public char getCharTranscending(long x, long y) {
-        Position mapped = mapInbounds(new Position(x, y));
-        return getChar(mapped.getX(), mapped.getY());
+        Vec3L mapped = mapInbounds(new Vec3L(x, y));
+        return getChar(mapped.x, mapped.y);
     }
 
-    public Position mapInbounds(Position in) {
-        long x = in.getX();
-        long y = in.getY();
-        while (x < 0)
-            x += width();
-        while (y < 0)
-            y += height();
-        x %= width();
-        y %= height();
-        return new Position(x, y);
+    public Vec3L mapInbounds(Vec3L in) {
+        return new Vec3L(Math.floorMod(in.x, width()), Math.floorMod(in.y, height()));
     }
 
     public boolean inbounds(long x, long y) {
-        return 0 <= x && x < lines.get(0).length() &&
-            0 <= y && y < lines.size();
+        return 0 <= x && x < width() &&
+            0 <= y && y < height();
     }
 
-    public boolean inbounds(Position pos) {
-        return inbounds(pos.getX(), pos.getY());
+    public boolean inbounds(Vec3L pos) {
+        return inbounds(pos.x, pos.y);
     }
 
     public long width() {
-        return lines.get(0).length();
+        return lines.getFirst().length();
     }
 
     public long height() {

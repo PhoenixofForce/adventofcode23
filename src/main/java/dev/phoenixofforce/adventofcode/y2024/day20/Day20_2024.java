@@ -4,7 +4,7 @@ import dev.phoenixofforce.adventofcode.meta.Puzzle;
 import dev.phoenixofforce.adventofcode.meta.PuzzleInput;
 import dev.phoenixofforce.adventofcode.solver.Dijkstra;
 import dev.phoenixofforce.adventofcode.solver.Direction;
-import dev.phoenixofforce.adventofcode.solver.Position;
+import dev.phoenixofforce.adventofcode.solver.Vec3L;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -20,9 +20,9 @@ public class Day20_2024 implements Puzzle {
     @AllArgsConstructor
     private static class Cheat {
 
-        private Position start;
+        private Vec3L start;
 
-        private Position end;
+        private Vec3L end;
 
         private long saved;
     }
@@ -38,13 +38,13 @@ public class Day20_2024 implements Puzzle {
     }
 
     private long getCheatsSavingMoreThan100Seconds(PuzzleInput input, long cheatSeconds) {
-        Position start = null;
-        Position end = null;
-        Map<Position, Boolean> isWall = new HashMap<>();
+        Vec3L start = null;
+        Vec3L end = null;
+        Map<Vec3L, Boolean> isWall = new HashMap<>();
 
         for (int x = 0; x < input.width(); x++) {
             for (int y = 0; y < input.height(); y++) {
-                Position position = new Position(x, y);
+                Vec3L position = new Vec3L(x, y);
                 char c = input.getChar(x, y);
 
                 if (c == 'S') start = position;
@@ -54,28 +54,28 @@ public class Day20_2024 implements Puzzle {
             }
         }
 
-        Dijkstra.End<Position> path = Dijkstra.from(start)
+        Dijkstra.End<Vec3L> path = Dijkstra.from(start)
             .to(end)
             .generateNextSteps(state -> getNextSteps(isWall, state))
             .getFirst();
 
         long normalSeconds = path.getDistance();
 
-        Map<Position, Long> normalDistances = new HashMap<>();
+        Map<Vec3L, Long> normalDistances = new HashMap<>();
         for (int i = 0; i < path.getPath().size(); i++) {
-            Position element = path.getPath().get(i);
+            Vec3L element = path.getPath().get(i);
             long distance = normalSeconds - i;
             normalDistances.put(element, distance);
         }
 
         Set<Cheat> cheats = new HashSet<>();
-        for (Position position : path.getPath()) {
+        for (Vec3L position : path.getPath()) {
             List<Cheat> cheatSkips = new ArrayList<>();
             for (long dx = -cheatSeconds; dx <= cheatSeconds; dx++) {
                 for (long dy = -cheatSeconds; dy <= cheatSeconds; dy++) {
                     long steps = Math.abs(dx) + Math.abs(dy);
                     if (steps > cheatSeconds) continue;
-                    cheatSkips.add(new Cheat(null, new Position(position.getX() + dx, position.getY() + dy), steps));
+                    cheatSkips.add(new Cheat(null, new Vec3L(position.x + dx, position.y + dy), steps));
                 }
             }
 
@@ -93,11 +93,11 @@ public class Day20_2024 implements Puzzle {
         return cheats.size();
     }
 
-    private List<Position> getNextSteps(Map<Position, Boolean> isWall, Position currentState) {
-        List<Position> out = new ArrayList<>();
+    private List<Vec3L> getNextSteps(Map<Vec3L, Boolean> isWall, Vec3L currentState) {
+        List<Vec3L> out = new ArrayList<>();
 
-        for (Position p : Direction
-            .getNeighbors4(Position::new, (int) currentState.getX(), (int) currentState.getY())) {
+        for (Vec3L p : Direction
+            .getNeighbors4(currentState)) {
             if (!isWall.getOrDefault(p, true)) {
                 out.add(p);
             }

@@ -3,7 +3,7 @@ package dev.phoenixofforce.adventofcode.y2023.day23;
 import dev.phoenixofforce.adventofcode.meta.Puzzle;
 import dev.phoenixofforce.adventofcode.meta.PuzzleInput;
 import dev.phoenixofforce.adventofcode.solver.Direction;
-import dev.phoenixofforce.adventofcode.solver.Position;
+import dev.phoenixofforce.adventofcode.solver.Vec3L;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -23,11 +23,11 @@ public class Day23_2023 implements Puzzle {
 
         private State previous;
 
-        private Position pos;
+        private Vec3L pos;
 
         private int length;
 
-        boolean contains(Position p) {
+        boolean contains(Vec3L p) {
             if (pos.equals(p)) return true;
             if (previous == null) return false;
             return previous.contains(p);
@@ -39,21 +39,21 @@ public class Day23_2023 implements Puzzle {
     @EqualsAndHashCode
     static class Edge {
 
-        Position first, second;
+        Vec3L first, second;
 
         int length;
     }
 
     @Override
     public Object solvePart1(PuzzleInput input) {
-        State start = new State(null, new Position(1, 0), 0);
+        State start = new State(null, new Vec3L(1, 0), 0);
         Stack<State> stack = new Stack<>();
         stack.add(start);
 
         long most = -1;
         while (!stack.isEmpty()) {
             State current = stack.pop();
-            if (current.getPos().getY() == input.height() - 1) {
+            if (current.getPos().y == input.height() - 1) {
                 most = Math.max(most, current.length);
                 System.out.println(most);
                 continue;
@@ -69,18 +69,18 @@ public class Day23_2023 implements Puzzle {
     @Override
     public Object solvePart2(PuzzleInput input) {
 
-        Set<Position> uniquePoints = new HashSet<>();
+        Set<Vec3L> uniquePoints = new HashSet<>();
         List<Edge> graph = new ArrayList<>();
         for (int x = 0; x < input.width(); x++) {
             for (int y = 0; y < input.height(); y++) {
                 if (input.getChar(x, y) != '#') {
-                    List<State> neighbors = advance(input, new State(null, new Position(x, y), 0));
+                    List<State> neighbors = advance(input, new State(null, new Vec3L(x, y), 0));
                     for (State s : neighbors) {
-                        if (!(graph.contains(new Edge(new Position(x, y), s.getPos(), 1)) ||
-                            graph.contains(new Edge(s.getPos(), new Position(x, y), 1)))) {
-                            graph.add(new Edge(new Position(x, y), s.getPos(), 1));
+                        if (!(graph.contains(new Edge(new Vec3L(x, y), s.getPos(), 1)) ||
+                            graph.contains(new Edge(s.getPos(), new Vec3L(x, y), 1)))) {
+                            graph.add(new Edge(new Vec3L(x, y), s.getPos(), 1));
                         }
-                        uniquePoints.add(new Position(x, y));
+                        uniquePoints.add(new Vec3L(x, y));
                     }
                 }
             }
@@ -92,7 +92,7 @@ public class Day23_2023 implements Puzzle {
         while (change) {
             change = false;
 
-            for (Position uniquePoint : uniquePoints) {
+            for (Vec3L uniquePoint : uniquePoints) {
                 List<Edge> neighbors = graph.stream()
                     .filter(e -> e.first.equals(uniquePoint) || e.second.equals(uniquePoint))
                     .toList();
@@ -102,8 +102,8 @@ public class Day23_2023 implements Puzzle {
                     Edge e1 = neighbors.get(0);
                     Edge e2 = neighbors.get(1);
 
-                    Position p1 = e1.first.equals(uniquePoint) ? e1.second : e1.first;
-                    Position p2 = e2.first.equals(uniquePoint) ? e2.second : e2.first;
+                    Vec3L p1 = e1.first.equals(uniquePoint) ? e1.second : e1.first;
+                    Vec3L p2 = e2.first.equals(uniquePoint) ? e2.second : e2.first;
 
                     graph.add(new Edge(p1, p2, e1.length + e2.length));
                     graph.remove(e1);
@@ -116,14 +116,14 @@ public class Day23_2023 implements Puzzle {
 
         System.out.println(graph.size());
 
-        State start = new State(null, new Position(1, 0), 0);
+        State start = new State(null, new Vec3L(1, 0), 0);
         Stack<State> stack = new Stack<>();
         stack.add(start);
 
         long most = -1;
         while (!stack.isEmpty()) {
             State current = stack.pop();
-            if (current.getPos().getY() == input.height() - 1) {
+            if (current.getPos().y == input.height() - 1) {
                 most = Math.max(most, current.length);
                 System.out.println(most);
                 continue;
@@ -139,16 +139,16 @@ public class Day23_2023 implements Puzzle {
     private List<State> advance(PuzzleInput input, State in) {
 
         List<Direction> directions = List.of(Direction.values());
-        char current = input.getChar(in.getPos().getX(), in.getPos().getY());
+        char current = input.getChar(in.getPos().x, in.getPos().y);
         if (current != '.') {
             directions = List.of(Direction.getDirection4(current));
         }
 
         List<State> out = new ArrayList<>();
         for (Direction d : directions) {
-            Position newPos = in.getPos().applyDirection(d);
-            if (input.inbounds(newPos.getX(), newPos.getY()) &&
-                input.getChar(newPos.getX(), newPos.getY()) != '#' &&
+            Vec3L newPos = in.getPos().add(d);
+            if (input.inbounds(newPos.x, newPos.y) &&
+                input.getChar(newPos.x, newPos.y) != '#' &&
                 !in.contains(newPos)) {
                 out.add(new State(in, newPos, in.length + 1));
             }
@@ -165,7 +165,7 @@ public class Day23_2023 implements Puzzle {
 
         List<State> out = new ArrayList<>();
         for (Edge e : outgoingEdges) {
-            Position other = e.first.equals(in.getPos()) ? e.second : e.first;
+            Vec3L other = e.first.equals(in.getPos()) ? e.second : e.first;
             if (!in.contains(other)) out.add(new State(in, other, in.length + e.length));
         }
 

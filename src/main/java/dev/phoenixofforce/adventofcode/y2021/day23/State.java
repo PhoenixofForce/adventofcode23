@@ -2,6 +2,7 @@ package dev.phoenixofforce.adventofcode.y2021.day23;
 
 import dev.phoenixofforce.adventofcode.solver.ArrayUtils;
 import dev.phoenixofforce.adventofcode.solver.Direction;
+import dev.phoenixofforce.adventofcode.solver.Vec3L;
 
 import lombok.Getter;
 
@@ -13,17 +14,14 @@ public class State {
 
     static Map<Character, Integer> roomX = Map.of('A', 3, 'B', 5, 'C', 7, 'D', 9);
 
-    record Position(int x, int y) {
-    }
-
-    private final Set<Position> characterPositions;
+    private final Set<Vec3L> characterPositions;
 
     private final char[][] map;
 
     @Getter
-    private final int score;
+    private final long score;
 
-    public State(char[][] map, int score) {
+    public State(char[][] map, long score) {
         this.map = map;
         this.score = score;
 
@@ -31,7 +29,7 @@ public class State {
         for (int y = 0; y < map.length; y++) {
             for (int x = 0; x < map[0].length; x++) {
                 if (isFrog(map[y][x])) {
-                    characterPositions.add(new Position(x, y));
+                    characterPositions.add(new Vec3L(x, y));
                 }
             }
         }
@@ -44,40 +42,40 @@ public class State {
     public List<State> getStates() {
         List<State> out = new LinkedList<>();
 
-        for (Position p : characterPositions) {
-            char c = map[p.y][p.x];
+        for (Vec3L p : characterPositions) {
+            char c = map[(int) p.y][(int) p.x];
 
             if (isFrog(c)) {
                 if (isHome(p, c)) continue;
 
-                Set<Position> moves = getAllMoves(p);
+                Set<Vec3L> moves = getAllMoves(p);
                 if (p.y != 1) {
-                    for (Position m : moves) {
+                    for (Vec3L m : moves) {
                         if (isHall(m)) {
                             char[][] copy = ArrayUtils.copy(map);
-                            copy[p.y][p.x] = '.';
-                            copy[m.y][m.x] = c;
-                            int moveCosts = Math.abs(m.x - p.x) + Math.abs(m.y - p.y);
+                            copy[(int) p.y][(int) p.x] = '.';
+                            copy[(int) m.y][(int) m.x] = c;
+                            long moveCosts = Math.abs(m.x - p.x) + Math.abs(m.y - p.y);
                             moveCosts *= costs.get(c);
 
                             out.add(new State(copy, moveCosts + score));
                         }
                     }
                 } else {
-                    for (Position m : moves) {
+                    for (Vec3L m : moves) {
                         if (isHome(m, c)) {
                             int dy = 1;
-                            while (map[m.y + dy][m.x] == '.' && isHome(new Position(m.x, m.y + dy), c)) {
+                            while (map[(int) m.y + dy][(int) m.x] == '.' && isHome(new Vec3L(m.x, m.y + dy), c)) {
                                 dy++;
                             }
                             dy--;
 
-                            Position m2 = new Position(m.x, m.y + dy);
+                            Vec3L m2 = new Vec3L(m.x, m.y + dy);
 
                             char[][] copy = ArrayUtils.copy(map);
-                            copy[p.y][p.x] = '.';
-                            copy[m2.y][m2.x] = c;
-                            int moveCosts = Math.abs(m2.x - p.x) + Math.abs(m2.y - p.y);
+                            copy[(int) p.y][(int) p.x] = '.';
+                            copy[(int) m2.y][(int) m2.x] = c;
+                            long moveCosts = Math.abs(m2.x - p.x) + Math.abs(m2.y - p.y);
                             moveCosts *= costs.get(c);
 
                             List<State> realOut = new ArrayList<>();
@@ -92,12 +90,12 @@ public class State {
         return out;
     }
 
-    boolean isHome(Position m, char c) {
+    boolean isHome(Vec3L m, char c) {
         if (!(m.x == roomX.get(c) && m.y > 1)) return false;
         for (int i = -3; i <= 3; i++) {
             if (!(m.y + i > 1 && m.y + i < map.length - 1)) continue;
 
-            char o = map[m.y + i][m.x];
+            char o = map[(int) m.y + i][(int) m.x];
             if (isFrog(o)) {
                 if (o != c) {
                     return false;
@@ -108,20 +106,20 @@ public class State {
         return true;
     }
 
-    private boolean isHall(Position p) {
+    private boolean isHall(Vec3L p) {
         if (p.y != 1) return false;
-        if (map[p.y][p.x] != '.') return false;
-        if (map[p.y + 1][p.x] != '#') return false;
+        if (map[(int) p.y][(int) p.x] != '.') return false;
+        if (map[(int) p.y + 1][(int) p.x] != '#') return false;
 
         return true;
     }
 
-    private Set<Position> getAllMoves(Position start) {
-        Set<Position> out = new HashSet<>();
-        List<Position> open = new ArrayList<>(getNeighbors(start));
+    private Set<Vec3L> getAllMoves(Vec3L start) {
+        Set<Vec3L> out = new HashSet<>();
+        List<Vec3L> open = new ArrayList<>(getNeighbors(start));
 
         while (!open.isEmpty()) {
-            Position p = open.remove(0);
+            Vec3L p = open.remove(0);
             if (!out.contains(p)) {
                 out.add(p);
                 open.addAll(getNeighbors(p));
@@ -131,12 +129,12 @@ public class State {
         return out;
     }
 
-    private List<Position> getNeighbors(Position position) {
-        List<Position> out = new ArrayList<>(4);
+    private List<Vec3L> getNeighbors(Vec3L position) {
+        List<Vec3L> out = new ArrayList<>(4);
 
-        List<Position> positions = Direction.getNeighbors4(Position::new, position.x, position.y);
-        for (Position position1 : positions) {
-            if (map[position1.y][position1.x] == '.') out.add(position1);
+        List<Vec3L> positions = Direction.getNeighbors4(position);
+        for (Vec3L position1 : positions) {
+            if (map[(int) position1.y][(int) position1.x] == '.') out.add(position1);
         }
 
         return out;
@@ -158,13 +156,13 @@ public class State {
         return allAs && allBs && allCs && allDs;
     }
 
-    public int getHeuristic() {
-        int out = 0;
+    public long getHeuristic() {
+        long out = 0;
 
-        for (Position p : characterPositions) {
-            char c = map[p.y][p.x];
+        for (Vec3L p : characterPositions) {
+            char c = map[(int) p.y][(int) p.x];
 
-            int moves = 0;
+            long moves = 0;
             moves += Math.abs(p.y - 1) * 2;
             moves += Math.abs(p.x - roomX.get(c));
 

@@ -3,7 +3,7 @@ package dev.phoenixofforce.adventofcode.y2023.day21;
 import dev.phoenixofforce.adventofcode.meta.Puzzle;
 import dev.phoenixofforce.adventofcode.meta.PuzzleInput;
 import dev.phoenixofforce.adventofcode.solver.Direction;
-import dev.phoenixofforce.adventofcode.solver.Position;
+import dev.phoenixofforce.adventofcode.solver.Vec3L;
 
 import org.springframework.stereotype.Component;
 
@@ -16,27 +16,26 @@ public class Day21_2023 implements Puzzle {
 
     @Override
     public Object solvePart1(PuzzleInput input) {
-        Position start = null;
+        Vec3L start = null;
         for (int y = 0; y < input.getLines().size(); y++) {
             for (int x = 0; x < input.getLines().get(0).length(); x++) {
                 if (input.getChar(x, y) == 'S') {
-                    start = new Position(x, y);
+                    start = new Vec3L(x, y);
                     break;
                 }
             }
         }
 
-        Set<Position> currentPosition = new HashSet<>();
+        Set<Vec3L> currentPosition = new HashSet<>();
         currentPosition.add(start);
 
         for (int i = 0; i < 64; i++) {
             currentPosition = currentPosition.stream()
-                .map(pos -> Direction.getNeighbors4((int) pos.getX(), (int) pos.getY()))
-                .map(list -> list.stream().map(array -> new Position(array[0], array[1])).toList())
+                .map(Direction::getNeighbors4)
                 .flatMap(Collection::stream)
                 .distinct()
-                .filter(e -> input.inbounds(e.getX(), e.getY()))
-                .filter(e -> input.getChar(e.getX(), e.getY()) != '#')
+                .filter(e -> input.inbounds(e.x, e.y))
+                .filter(e -> input.getChar(e.x, e.y) != '#')
                 .collect(Collectors.toSet());
             System.out.println(i + ": " + currentPosition.size());
         }
@@ -46,27 +45,26 @@ public class Day21_2023 implements Puzzle {
 
     @Override
     public Object solvePart2(PuzzleInput input) {
-        Position start = null;
+        Vec3L start = null;
         for (int y = 0; y < input.getLines().size(); y++) {
             for (int x = 0; x < input.getLines().get(0).length(); x++) {
                 if (input.getChar(x, y) == 'S') {
-                    start = new Position(x, y);
+                    start = new Vec3L(x, y);
                     break;
                 }
             }
         }
 
-        Set<Position> currentPosition = new HashSet<>();
+        Set<Vec3L> currentPosition = new HashSet<>();
         currentPosition.add(start);
 
         List<Integer> formulaPoints = new ArrayList<>();
         for (int i = 1; i <= 65 + 2 * 131; i++) {
             currentPosition = currentPosition.stream()
-                .map(pos -> Direction.getNeighbors4((int) pos.getX(), (int) pos.getY()))
-                .map(list -> list.stream().map(array -> new Position(array[0], array[1])).toList())
+                .map(Direction::getNeighbors4)
                 .flatMap(Collection::stream)
                 .distinct()
-                .filter(e -> input.getCharTranscending(e.getX(), e.getY()) != '#')
+                .filter(e -> input.getCharTranscending(e.x, e.y) != '#')
                 .collect(Collectors.toSet());
 
             if ((i - 65) % 131 == 0) {

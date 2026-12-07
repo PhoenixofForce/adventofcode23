@@ -3,7 +3,7 @@ package dev.phoenixofforce.adventofcode.y2024.day12;
 import dev.phoenixofforce.adventofcode.meta.Puzzle;
 import dev.phoenixofforce.adventofcode.meta.PuzzleInput;
 import dev.phoenixofforce.adventofcode.solver.Direction;
-import dev.phoenixofforce.adventofcode.solver.Position;
+import dev.phoenixofforce.adventofcode.solver.Vec3L;
 
 import org.springframework.stereotype.Component;
 
@@ -14,15 +14,15 @@ public class Day12_2024 implements Puzzle {
 
     @Override
     public Object solvePart1(PuzzleInput input) {
-        Set<Position> closed = new HashSet<>();
+        Set<Vec3L> closed = new HashSet<>();
 
         long out = 0;
         for (int x = 0; x < input.width(); x++) {
             for (int y = 0; y < input.height(); y++) {
-                Position current = new Position(x, y);
+                Vec3L current = new Vec3L(x, y);
                 if (closed.contains(current)) continue;
 
-                Set<Position> currentBucket = createBucket(input, current);
+                Set<Vec3L> currentBucket = createBucket(input, current);
                 closed.addAll(currentBucket);
                 out += calcValue(currentBucket);
             }
@@ -33,15 +33,15 @@ public class Day12_2024 implements Puzzle {
 
     @Override
     public Object solvePart2(PuzzleInput input) {
-        Set<Position> closed = new HashSet<>();
+        Set<Vec3L> closed = new HashSet<>();
 
         long out = 0;
         for (int x = 0; x < input.width(); x++) {
             for (int y = 0; y < input.height(); y++) {
-                Position current = new Position(x, y);
+                Vec3L current = new Vec3L(x, y);
                 if (closed.contains(current)) continue;
 
-                Set<Position> currentBucket = createBucket(input, current);
+                Set<Vec3L> currentBucket = createBucket(input, current);
                 closed.addAll(currentBucket);
                 out += calcValueWithSides(currentBucket);
             }
@@ -50,17 +50,17 @@ public class Day12_2024 implements Puzzle {
         return out;
     }
 
-    private Set<Position> createBucket(PuzzleInput input, Position start) {
-        Set<Position> bucket = new HashSet<>();
-        List<Position> open = new ArrayList<>();
+    private Set<Vec3L> createBucket(PuzzleInput input, Vec3L start) {
+        Set<Vec3L> bucket = new HashSet<>();
+        List<Vec3L> open = new ArrayList<>();
         open.add(start);
 
         while (!open.isEmpty()) {
-            Position current = open.removeFirst();
+            Vec3L current = open.removeFirst();
             if (bucket.contains(current)) continue;
             bucket.add(current);
 
-            for (Position next : Direction.getNeighbors4(Position::new, (int) current.getX(), (int) current.getY())) {
+            for (Vec3L next : Direction.getNeighbors4(current)) {
                 if (open.contains(next) || bucket.contains(next)) continue;
                 if (!input.inbounds(next) || input.getChar(next) != input.getChar(current)) {
                     continue;
@@ -72,35 +72,35 @@ public class Day12_2024 implements Puzzle {
         return bucket;
     }
 
-    private long calcValue(Set<Position> bucket) {
+    private long calcValue(Set<Vec3L> bucket) {
         long perimeter = 0;
-        for (Position current : bucket) {
-            for (Position next : Direction.getNeighbors4(Position::new, (int) current.getX(), (int) current.getY())) {
+        for (Vec3L current : bucket) {
+            for (Vec3L next : Direction.getNeighbors4(current)) {
                 if (!bucket.contains(next)) perimeter++;
             }
         }
         return perimeter * bucket.size();
     }
 
-    private long calcValueWithSides(Set<Position> bucket) {
+    private long calcValueWithSides(Set<Vec3L> bucket) {
         long sides = 0;
-        for (Position current : bucket) {
+        for (Vec3L current : bucket) {
 
-            List<Position> sidesWithOtherPlots = new ArrayList<>();
-            List<Position> sidesOfPlot = Direction
-                .getNeighbors4(Position::new, (int) current.getX(), (int) current.getY());
-            for (Position next : sidesOfPlot) {
+            List<Vec3L> sidesWithOtherPlots = new ArrayList<>();
+            List<Vec3L> sidesOfPlot = Direction
+                .getNeighbors4(current);
+            for (Vec3L next : sidesOfPlot) {
                 if (!bucket.contains(next)) sidesWithOtherPlots.add(next);
             }
 
-            Position top = new Position(current.getX(), current.getY() - 1);
-            Position bottom = new Position(current.getX(), current.getY() + 1);
-            Position left = new Position(current.getX() - 1, current.getY());
-            Position right = new Position(current.getX() + 1, current.getY());
-            Position topLeft = new Position(current.getX() - 1, current.getY() - 1);
-            Position bottomRight = new Position(current.getX() + 1, current.getY() + 1);
-            Position bottomLeft = new Position(current.getX() - 1, current.getY() + 1);
-            Position topRight = new Position(current.getX() + 1, current.getY() - 1);
+            Vec3L top = new Vec3L(current.x, current.y - 1);
+            Vec3L bottom = new Vec3L(current.x, current.y + 1);
+            Vec3L left = new Vec3L(current.x - 1, current.y);
+            Vec3L right = new Vec3L(current.x + 1, current.y);
+            Vec3L topLeft = new Vec3L(current.x - 1, current.y - 1);
+            Vec3L bottomRight = new Vec3L(current.x + 1, current.y + 1);
+            Vec3L bottomLeft = new Vec3L(current.x - 1, current.y + 1);
+            Vec3L topRight = new Vec3L(current.x + 1, current.y - 1);
 
             //Check for outer corner
             long[] adjacentCountToCornerCount = { 0, 0, 1, 2, 4 };

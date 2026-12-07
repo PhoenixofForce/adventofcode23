@@ -3,7 +3,7 @@ package dev.phoenixofforce.adventofcode.y2026.day06;
 import dev.phoenixofforce.adventofcode.meta.Puzzle;
 import dev.phoenixofforce.adventofcode.meta.PuzzleInput;
 import dev.phoenixofforce.adventofcode.solver.ArrayUtils;
-import dev.phoenixofforce.adventofcode.solver.Position;
+import dev.phoenixofforce.adventofcode.solver.Vec3L;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -68,9 +68,9 @@ public class Day06_2026 implements Puzzle {
             }
         }
 
-        Position id1 = new Position(47, 30);
-        Position id2 = new Position(29, 59);
-        Position id3 = new Position(56, 35);
+        Vec3L id1 = new Vec3L(47, 30);
+        Vec3L id2 = new Vec3L(29, 59);
+        Vec3L id3 = new Vec3L(56, 35);
 
         // First rotation
         String[][] puzzle = solvePuzzle(ids, connections);
@@ -156,29 +156,29 @@ public class Day06_2026 implements Puzzle {
         return out;
     }
 
-    private Optional<String> find2026Position(String[][] puzzle, Position id1, Position id2, Position id3) {
-        Map<String, Position> puzzleLocation = new HashMap<>();
+    private Optional<String> find2026Position(String[][] puzzle, Vec3L id1, Vec3L id2, Vec3L id3) {
+        Map<String, Vec3L> puzzleLocation = new HashMap<>();
         for (int x = 0; x < puzzle.length; x++) {
             for (int y = 0; y < puzzle.length; y++) {
-                puzzleLocation.put(puzzle[x][y], new Position(x, y));
+                puzzleLocation.put(puzzle[x][y], new Vec3L(x, y));
             }
         }
 
-        Position realPosition1 = puzzleLocation.get("1");
-        int dx = (int) (id1.getX() - realPosition1.getX());
-        int dy = (int) (id1.getY() - realPosition1.getY());
+        Vec3L realPosition1 = puzzleLocation.get("1");
+        Vec3L diff = id1.sub(realPosition1);
 
-        if (puzzleLocation.get("1").applyDirection(new int[] { dx, dy }).equals(id1)) {
-            if (puzzleLocation.get("2").applyDirection(new int[] { dx, dy }).equals(id2)) {
-                if (puzzleLocation.get("3").applyDirection(new int[] { dx, dy }).equals(id3)) {
-                    Position pos = puzzleLocation.get("2026").applyDirection(new int[] { dx, dy });
-                    return Optional.of(pos.getX() + "," + pos.getY());
+        if (puzzleLocation.get("1").add(diff).equals(id1)) {
+            if (puzzleLocation.get("2").add(diff).equals(id2)) {
+                if (puzzleLocation.get("3").add(diff).equals(id3)) {
+                    Vec3L pos = puzzleLocation.get("2026").add(diff);
+                    return Optional.of(pos.x + "," + pos.y);
                 }
             }
         }
         return Optional.empty();
     }
 
+    // Todo: copy to array lib (generic)
     private String[][] rotate(String[][] puzzle) {
         String[][] out = new String[puzzle.length][puzzle.length];
         for (int x = 0; x < puzzle.length; x++) {
@@ -189,6 +189,7 @@ public class Day06_2026 implements Puzzle {
         return out;
     }
 
+    // Todo: copy to array lib (generic)
     private String[][] flip(String[][] puzzle) {
         String[][] out = new String[puzzle.length][puzzle.length];
         for (int x = 0; x < puzzle.length; x++) {

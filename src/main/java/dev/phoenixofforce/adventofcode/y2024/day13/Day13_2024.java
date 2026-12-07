@@ -2,7 +2,7 @@ package dev.phoenixofforce.adventofcode.y2024.day13;
 
 import dev.phoenixofforce.adventofcode.meta.Puzzle;
 import dev.phoenixofforce.adventofcode.meta.PuzzleInput;
-import dev.phoenixofforce.adventofcode.solver.Position;
+import dev.phoenixofforce.adventofcode.solver.Vec3L;
 
 import org.springframework.stereotype.Component;
 
@@ -22,9 +22,9 @@ public class Day13_2024 implements Puzzle {
             s = p.split("Prize:")[1];
             String prizeComponents = s.trim();
 
-            Position aIncrement = stringToPosition(aComponents);
-            Position bIncrement = stringToPosition(bComponents);
-            Position prizePosition = stringToPosition(prizeComponents);
+            Vec3L aIncrement = stringToPosition(aComponents);
+            Vec3L bIncrement = stringToPosition(bComponents);
+            Vec3L prizePosition = stringToPosition(prizeComponents);
 
             long requiredTokens = getTokenCount(aIncrement, bIncrement, prizePosition, false);
             System.out.println(
@@ -45,10 +45,10 @@ public class Day13_2024 implements Puzzle {
             s = p.split("Prize:")[1];
             String prizeComponents = s.trim();
 
-            Position aIncrement = stringToPosition(aComponents);
-            Position bIncrement = stringToPosition(bComponents);
-            Position prizePosition = stringToPosition(prizeComponents);
-            prizePosition = prizePosition.offset(10000000000000L, 10000000000000L);
+            Vec3L aIncrement = stringToPosition(aComponents);
+            Vec3L bIncrement = stringToPosition(bComponents);
+            Vec3L prizePosition = stringToPosition(prizeComponents);
+            prizePosition = prizePosition.add(10000000000000L, 10000000000000L);
 
             long requiredTokens = getTokenCount(aIncrement, bIncrement, prizePosition, true);
             System.out.println(
@@ -58,17 +58,17 @@ public class Day13_2024 implements Puzzle {
         return out;
     }
 
-    private Position stringToPosition(String in) {
+    private Vec3L stringToPosition(String in) {
         String[] parts = in.replaceAll("[XY,+=]", "").split(" ");
-        return new Position(Long.parseLong(parts[0]), Long.parseLong(parts[1]));
+        return new Vec3L(Long.parseLong(parts[0]), Long.parseLong(parts[1]));
     }
 
-    private long getTokenCount(Position aIncrement, Position bIncrement, Position prizePosition, boolean part2) {
-        double aMult = aIncrement.getY() - (double) bIncrement.getY() * aIncrement.getX() / bIncrement.getX();
-        double aEquals = prizePosition.getY() - (double) (bIncrement.getY() * prizePosition.getX()) / bIncrement.getX();
+    private long getTokenCount(Vec3L aIncrement, Vec3L bIncrement, Vec3L prizePosition, boolean part2) {
+        double aMult = aIncrement.y - (double) bIncrement.y * aIncrement.x / bIncrement.x;
+        double aEquals = prizePosition.y - (double) (bIncrement.y * prizePosition.x) / bIncrement.x;
 
         double a = aEquals / aMult;
-        double b = (double) prizePosition.getX() / bIncrement.getX() - aIncrement.getX() * a / bIncrement.getX();
+        double b = (double) prizePosition.x / bIncrement.x - aIncrement.x * a / bIncrement.x;
 
         if (a > 100 && !part2) return 0;
         if (b > 100 && !part2) return 0;
@@ -78,8 +78,8 @@ public class Day13_2024 implements Puzzle {
 
         for (long A : as) {
             for (long B : bs) {
-                if (aIncrement.getX() * A + bIncrement.getX() * B != prizePosition.getX()) continue;
-                if (aIncrement.getY() * A + bIncrement.getY() * B != prizePosition.getY()) continue;
+                if (aIncrement.x * A + bIncrement.x * B != prizePosition.x) continue;
+                if (aIncrement.y * A + bIncrement.y * B != prizePosition.y) continue;
 
                 return A * 3 + B;
             }

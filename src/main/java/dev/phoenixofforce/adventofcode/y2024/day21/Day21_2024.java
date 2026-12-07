@@ -4,7 +4,7 @@ import dev.phoenixofforce.adventofcode.meta.Puzzle;
 import dev.phoenixofforce.adventofcode.meta.PuzzleInput;
 import dev.phoenixofforce.adventofcode.solver.Dijkstra;
 import dev.phoenixofforce.adventofcode.solver.Direction;
-import dev.phoenixofforce.adventofcode.solver.Position;
+import dev.phoenixofforce.adventofcode.solver.Vec3L;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -47,10 +47,10 @@ public class Day21_2024 implements Puzzle {
     }
 
     public long translate(String line, int maxIteration) {
-        Map<Character, Position> fromMap = new HashMap<>();
+        Map<Character, Vec3L> fromMap = new HashMap<>();
         for (int y = 0; y < DIRECTIONAL_PAD.length; y++) {
             for (int x = 0; x < DIRECTIONAL_PAD[y].length; x++) {
-                fromMap.put(DIRECTIONAL_PAD[y][x], new Position(x, y));
+                fromMap.put(DIRECTIONAL_PAD[y][x], new Vec3L(x, y));
             }
         }
 
@@ -82,17 +82,17 @@ public class Day21_2024 implements Puzzle {
 
     private final Map<SecondCacheItem, Long> secondCache = new HashMap<>();
 
-    public long translateDirectionalPadXTimes(Map<Character, Position> charToPos, char currentStart, char nextState,
+    public long translateDirectionalPadXTimes(Map<Character, Vec3L> charToPos, char currentStart, char nextState,
         int currentIteration, int maxIteration) {
         SecondCacheItem item = new SecondCacheItem(currentStart, nextState, maxIteration - currentIteration);
         if (secondCache.containsKey(item)) return secondCache.get(item);
 
-        Position first = charToPos.get(currentStart);
-        Position second = charToPos.get(nextState);
+        Vec3L first = charToPos.get(currentStart);
+        Vec3L second = charToPos.get(nextState);
 
         if (currentIteration == maxIteration) {
             // add one for 'A'
-            return Math.abs(first.getX() - second.getX()) + Math.abs(first.getY() - second.getY()) + 1;
+            return Math.abs(first.x - second.x) + Math.abs(first.y - second.y) + 1;
         }
 
         List<String> path = findAllPaths(DIRECTIONAL_PAD, first, second);
@@ -117,17 +117,17 @@ public class Day21_2024 implements Puzzle {
     }
 
     public List<String> numericPadToDirectionalPad(String toWrite) {
-        Map<Character, Position> fromMap = new HashMap<>();
+        Map<Character, Vec3L> fromMap = new HashMap<>();
         for (int y = 0; y < NUMERIC_PAD.length; y++) {
             for (int x = 0; x < NUMERIC_PAD[y].length; x++) {
-                fromMap.put(NUMERIC_PAD[y][x], new Position(x, y));
+                fromMap.put(NUMERIC_PAD[y][x], new Vec3L(x, y));
             }
         }
 
         List<String> out = new ArrayList<>();
-        Position current = fromMap.get('A');
+        Vec3L current = fromMap.get('A');
         for (char c : toWrite.toCharArray()) {
-            Position newButton = fromMap.get(c);
+            Vec3L newButton = fromMap.get(c);
             List<String> paths = findAllPaths(NUMERIC_PAD, current, newButton);
 
             current = newButton;
@@ -154,7 +154,7 @@ public class Day21_2024 implements Puzzle {
     @AllArgsConstructor
     private static class State {
 
-        private Position position;
+        private Vec3L position;
 
         private Direction direction;
     }
@@ -165,12 +165,12 @@ public class Day21_2024 implements Puzzle {
 
         private char firstMapItem;
 
-        private Position from, to;
+        private Vec3L from, to;
     }
 
     private static final Map<CacheItem, List<String>> cache = new HashMap<>();
 
-    private List<String> findAllPaths(char[][] from, Position current, Position newButton) {
+    private List<String> findAllPaths(char[][] from, Vec3L current, Vec3L newButton) {
         CacheItem item = new CacheItem(from[0][0], current, newButton);
         if (cache.containsKey(item)) {
             return cache.get(item);
@@ -181,10 +181,10 @@ public class Day21_2024 implements Puzzle {
             .generateNextSteps(state -> {
                 List<State> nextStates = new ArrayList<>();
                 for (Direction d : Direction.values()) {
-                    Position newPosition = state.getPosition().applyDirection(d);
-                    if (newPosition.getY() < 0 || newPosition.getY() >= from.length || newPosition.getX() < 0 ||
-                        newPosition.getX() >= from[0].length ||
-                        from[(int) newPosition.getY()][(int) newPosition.getX()] == ' ') continue;
+                    Vec3L newPosition = state.getPosition().add(d);
+                    if (newPosition.y < 0 || newPosition.y >= from.length || newPosition.x < 0 ||
+                        newPosition.x >= from[0].length ||
+                        from[(int) newPosition.y][(int) newPosition.x] == ' ') continue;
 
                     nextStates.add(new State(newPosition, d));
                 }

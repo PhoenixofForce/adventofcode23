@@ -4,7 +4,7 @@ import dev.phoenixofforce.adventofcode.meta.Puzzle;
 import dev.phoenixofforce.adventofcode.meta.PuzzleInput;
 import dev.phoenixofforce.adventofcode.solver.Dijkstra;
 import dev.phoenixofforce.adventofcode.solver.Direction;
-import dev.phoenixofforce.adventofcode.solver.Position;
+import dev.phoenixofforce.adventofcode.solver.Vec3L;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -24,7 +24,7 @@ public class Day16_2024 implements Puzzle {
     @AllArgsConstructor
     private static class State {
 
-        private Position position;
+        private Vec3L position;
 
         private Direction facing;
 
@@ -34,13 +34,13 @@ public class Day16_2024 implements Puzzle {
 
     @Override
     public Object solvePart1(PuzzleInput input) {
-        Position start = null;
-        Position end = null;
-        Map<Position, Boolean> isWall = new HashMap<>();
+        Vec3L start = null;
+        Vec3L end = null;
+        Map<Vec3L, Boolean> isWall = new HashMap<>();
 
         for (int x = 0; x < input.width(); x++) {
             for (int y = 0; y < input.height(); y++) {
-                Position position = new Position(x, y);
+                Vec3L position = new Vec3L(x, y);
                 char c = input.getChar(x, y);
 
                 if (c == 'S') start = position;
@@ -51,7 +51,7 @@ public class Day16_2024 implements Puzzle {
         }
 
         State startState = new State(start, Direction.EAST, 0);
-        Position finalEnd = end;
+        Vec3L finalEnd = end;
 
         Dijkstra.End<State> endState = Dijkstra.from(startState)
             .to(possibleEnd -> possibleEnd.getPosition().equals(finalEnd))
@@ -65,13 +65,13 @@ public class Day16_2024 implements Puzzle {
 
     @Override
     public Object solvePart2(PuzzleInput input) {
-        Position start = null;
-        Position end = null;
-        Map<Position, Boolean> isWall = new HashMap<>();
+        Vec3L start = null;
+        Vec3L end = null;
+        Map<Vec3L, Boolean> isWall = new HashMap<>();
 
         for (int x = 0; x < input.width(); x++) {
             for (int y = 0; y < input.height(); y++) {
-                Position position = new Position(x, y);
+                Vec3L position = new Vec3L(x, y);
                 char c = input.getChar(x, y);
 
                 if (c == 'S') start = position;
@@ -82,7 +82,7 @@ public class Day16_2024 implements Puzzle {
         }
 
         State startState = new State(start, Direction.EAST, 0);
-        Position finalEnd = end;
+        Vec3L finalEnd = end;
 
         return Dijkstra.from(startState)
             .to(e -> e.getPosition().equals(finalEnd))
@@ -97,23 +97,23 @@ public class Day16_2024 implements Puzzle {
             .count();
     }
 
-    private List<State> getNextMoves(Map<Position, Boolean> isWall, State currentState, long part1Solution) {
+    private List<State> getNextMoves(Map<Vec3L, Boolean> isWall, State currentState, long part1Solution) {
         if (part1Solution >= 0 && currentState.getScore() > part1Solution) {
             return List.of();
         }
 
         List<State> nextStates = new ArrayList<>();
 
-        Position nextPosition = currentState.getPosition().applyDirection(currentState.getFacing());
+        Vec3L nextPosition = currentState.getPosition().add(currentState.getFacing());
         if (!isWall.get(nextPosition)) {
             State nextState = new State(nextPosition, currentState.getFacing(), currentState.getScore() + 1);
             nextStates.add(nextState);
         }
 
-        Position nextClockwisePosition = currentState.getPosition()
-            .applyDirection(currentState.getFacing().clockwise());
-        Position nextCounterclockwisePosition = currentState.getPosition()
-            .applyDirection(currentState.getFacing().counterclockwise());
+        Vec3L nextClockwisePosition = currentState.getPosition()
+            .add(currentState.getFacing().clockwise());
+        Vec3L nextCounterclockwisePosition = currentState.getPosition()
+            .add(currentState.getFacing().counterclockwise());
 
         boolean isWallClockwise = isWall.get(nextClockwisePosition);
         boolean isWallCounterclockwise = isWall.get(nextCounterclockwisePosition);
