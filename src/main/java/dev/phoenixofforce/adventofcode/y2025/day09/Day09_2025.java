@@ -19,10 +19,7 @@ public class Day09_2025 implements Puzzle {
     public Object solvePart1(PuzzleInput input) {
         List<Vec3L> tiles = input.getLines()
             .stream()
-            .map(line -> {
-                String[] parts = line.split(",");
-                return new Vec3L(Long.parseLong(parts[0]), Long.parseLong(parts[1]));
-            })
+            .map(Vec3L::parse)
             .toList();
 
         long largestRect = 0;
@@ -45,10 +42,7 @@ public class Day09_2025 implements Puzzle {
     public Object solvePart2(PuzzleInput input) {
         List<Vec3L> redTiles = input.getLines()
             .stream()
-            .map(line -> {
-                String[] parts = line.split(",");
-                return new Vec3L(Long.parseLong(parts[0]), Long.parseLong(parts[1]));
-            })
+            .map(Vec3L::parse)
             .toList();
 
         Set<Vec3L> greenTiles = new HashSet<>();

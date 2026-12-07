@@ -39,8 +39,7 @@ public class Day07_2026 implements Puzzle {
                 String firstPoint = parts[0];
                 String otherPoint = parts[parts.length - 1];
 
-                String distance = parts[2];
-                String[] distancePair = distance.split(",");
+                Vec3L distance = Vec3L.parse(parts[2]);
 
                 vars.add(firstPoint);
                 vars.add(otherPoint);
@@ -49,11 +48,11 @@ public class Day07_2026 implements Puzzle {
                 //A - B = xy
                 equationX.put(firstPoint + "_x", BigDecimal.valueOf(1));
                 equationX.put(otherPoint + "_x", BigDecimal.valueOf(-1));
-                equationX.put(Gauss.RESULT_KEY, BigDecimal.valueOf(Long.parseLong(distancePair[0])));
+                equationX.put(Gauss.RESULT_KEY, BigDecimal.valueOf(distance.x));
 
                 equationY.put(firstPoint + "_y", BigDecimal.valueOf(1));
                 equationY.put(otherPoint + "_y", BigDecimal.valueOf(-1));
-                equationY.put(Gauss.RESULT_KEY, BigDecimal.valueOf(Long.parseLong(distancePair[1])));
+                equationY.put(Gauss.RESULT_KEY, BigDecimal.valueOf(distance.y));
             } else if (line.contains("between")) {
                 String[] parts = line.split(" ");
                 String point = parts[0];
@@ -79,17 +78,16 @@ public class Day07_2026 implements Puzzle {
                 String[] parts = line.split(" ");
                 String point = parts[0];
 
-                String coords = parts[parts.length - 1];
-                String[] coordPair = coords.split(",");
+                Vec3L coords = Vec3L.parse(parts[parts.length - 1]);
 
                 vars.add(point);
 
                 //A = xy
                 equationX.put(point + "_x", BigDecimal.valueOf(1));
-                equationX.put(Gauss.RESULT_KEY, BigDecimal.valueOf(Long.parseLong(coordPair[0])));
+                equationX.put(Gauss.RESULT_KEY, BigDecimal.valueOf(coords.x));
 
                 equationY.put(point + "_y", BigDecimal.valueOf(1));
-                equationY.put(Gauss.RESULT_KEY, BigDecimal.valueOf(Long.parseLong(coordPair[1])));
+                equationY.put(Gauss.RESULT_KEY, BigDecimal.valueOf(coords.y));
             }
             equations.add(equationX);
             equations.add(equationY);

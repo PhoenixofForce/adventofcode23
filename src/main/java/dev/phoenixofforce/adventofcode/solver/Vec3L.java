@@ -1,5 +1,10 @@
 package dev.phoenixofforce.adventofcode.solver;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
 public class Vec3L implements Comparable<Vec3L> {
 
     public final long x, y, z;
@@ -240,5 +245,28 @@ public class Vec3L implements Comparable<Vec3L> {
 
     public static Vec3L getOrthogonalVector(Vec3L v) {
         return new Vec3L(v.y, -v.x, v.z);
+    }
+
+    /*
+     * 2 or 3 numbers separated by a non-alphanumerical character (must be the same delimiter each time)
+     * [2; 3; 4] allowed -> (2 | 3 | 4)
+     * [2; 3, 4] allowed but can be misleading -> (2 | 3)
+     * 2;3 allowed -> (2 | 3)
+     */
+    private static final Pattern PATTERN = Pattern.compile("(-?\\d+)([^A-Za-z0-9-]+)(-?\\d+)(?:\\2(-?\\d+))?");
+
+    public static Vec3L parse(String s) {
+        Matcher matcher = PATTERN.matcher(s);
+
+        List<Long> foundNumbers = new ArrayList<>();
+        if (matcher.find()) {
+            foundNumbers.add(Long.parseLong(matcher.group(1)));
+            foundNumbers.add(Long.parseLong(matcher.group(3)));
+            if (matcher.group(4) != null) foundNumbers.add(Long.parseLong(matcher.group(4)));
+        }
+        if (foundNumbers.size() == 2) return new Vec3L(foundNumbers.get(0), foundNumbers.get(1));
+        if (foundNumbers.size() == 3) return new Vec3L(foundNumbers.get(0), foundNumbers.get(1), foundNumbers.get(2));
+        throw new IllegalArgumentException(
+            "Could not parse string " + s + " found " + foundNumbers.size() + " numbers: " + foundNumbers);
     }
 }

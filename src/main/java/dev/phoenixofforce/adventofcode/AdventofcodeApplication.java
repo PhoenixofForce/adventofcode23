@@ -40,10 +40,10 @@ public class AdventofcodeApplication {
     @Value("${skipAutoRun:false}")
     private boolean skipAutoRun;
 
-    @Value("${day:0}")
+    @Value("${day:9}")
     private int day;
 
-    @Value("${year:0}")
+    @Value("${year:2025}")
     private int year;
 
     public static void run(int day, int year) {
